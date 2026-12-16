@@ -77,6 +77,12 @@ from new_page import page_text  # noqa: E402
 
 ROOT = wiki.ROOT
 LINT = TESTS.parent / "tools" / "lint.py"
+TEST = "site/tests/test_lint.py"
+SLOW_FIX = (
+    "a pattern reading contributors' text takes time growing with its length: "
+    'make it run in linear time (MAINTAINING.md, "Writing code").'
+)
+quoted, test_failure = wiki.quoted, wiki.test_failure
 SOURCES = [
     "references.bib",
     "schemes.yml",
@@ -550,7 +556,14 @@ def check_plain() -> int:
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'}  plain: {label}")
         if not ok:
-            print(f"        expected {expected!r}; got: {message}")
+            print(
+                test_failure(
+                    TEST,
+                    f"plain: {label}: expected a plain message containing "
+                    f"{expected!r}; got:\n" + quoted(message),
+                )
+                + "\n"
+            )
     return failures
 
 
@@ -566,7 +579,15 @@ def check_slow() -> int:
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'}  slow: {label}")
         if not ok:
-            print("        lint " + (out if code == -1 else "crashed:\n" + out))
+            print(
+                test_failure(
+                    TEST,
+                    f"slow: {label}: lint "
+                    + (out if code == -1 else "crashed:\n" + quoted(out)),
+                    SLOW_FIX,
+                )
+                + "\n"
+            )
     for label, code_text in SLOW_CODE:
         tools = str(TESTS.parent / "tools")
         code, out = run_python(
@@ -576,7 +597,9 @@ def check_slow() -> int:
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'}  slow: {label}")
         if not ok:
-            print(f"        {out}")
+            print(
+                test_failure(TEST, f"slow: {label}:\n" + quoted(out), SLOW_FIX) + "\n"
+            )
     return failures
 
 
@@ -609,8 +632,10 @@ def main() -> None:
                 )
             )
             print(
-                f"        expected lint {want}; it said:\n"
-                + "\n".join("        " + line for line in out.splitlines())
+                test_failure(
+                    TEST, f"{label}: expected lint {want}. It said:\n" + quoted(out)
+                )
+                + "\n"
             )
     failures += check_plain()
     failures += check_slow()

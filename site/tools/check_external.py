@@ -128,6 +128,10 @@ def check(
 
 
 def report(links: dict[str, list[str]], results: dict[str, Result]) -> tuple[str, bool]:
+    """The report (the link job's issue): each link as a message on each page
+    that has it, dead ones as errors, those not checked as warnings."""
+    from wiki import Problem, message, show, source_of
+
     dead = sorted(u for u, (v, _) in results.items() if v == "dead")
     unchecked = sorted(u for u, (v, _) in results.items() if v == "unchecked")
     lines = [
@@ -135,25 +139,30 @@ def report(links: dict[str, list[str]], results: dict[str, Result]) -> tuple[str
         f"{len(unchecked)} could not be checked.",
         "",
     ]
-    for title, urls, note in (
-        (
-            "Dead links",
-            dead,
-            "Each needs fixing: find the new address, or a copy (for example on the "
-            "Internet Archive), and change the page.",
-        ),
-        (
-            "Could not check",
-            unchecked,
-            "These sites refused or didn't answer an automated visit. Open each "
-            "in a browser: if it works, nothing needs doing.",
-        ),
+    for title, urls, warn in (
+        ("Dead links", dead, False),
+        ("Could not check", unchecked, True),
     ):
-        if urls:
-            lines += [f"## {title}", "", note, ""]
-            for u in urls:
-                lines.append(f"- {u} ({results[u][1]}): on {', '.join(links[u])}")
-            lines.append("")
+        if not urls:
+            continue
+        found = []
+        for u in urls:
+            reason = results[u][1]
+            problem = (
+                Problem(
+                    f"the link {u} could not be checked ({reason}): the site refused "
+                    "or didn't answer an automated visit.",
+                    "open it in a browser: if it works, nothing needs doing.",
+                )
+                if warn
+                else Problem(
+                    f"the link {u} is dead ({reason}).",
+                    "find the new address, or a copy (for example on the Internet "
+                    "Archive), and change the link.",
+                )
+            )
+            found += [message(source_of(page), problem, warn) for page in links[u]]
+        lines += [f"## {title}", "", "```text", show(found), "```", ""]
     return "\n".join(lines), bool(dead)
 
 
@@ -165,8 +174,15 @@ def main() -> None:
     ap.add_argument("--report", help="also write the report to this file")
     args = ap.parse_args()
     if not (Path(args.site) / "index.html").exists():
+        from wiki import Problem, message
+
         sys.exit(
-            f"check_external: no built site in {args.site}; run `make build` first."
+            message(
+                "check_external",
+                Problem(
+                    f"there is no built site in {args.site}.", "run `make build` first."
+                ),
+            )
         )
     links = external_links(Path(args.site))
     text, failed = report(links, check(links))

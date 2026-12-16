@@ -40,6 +40,9 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "tools"))
 from check_external import check, external_links, report  # noqa: E402
+from wiki import quoted, test_failure  # noqa: E402
+
+TEST = "site/tests/test_external.py"
 
 TIMEOUT = 1.0
 STATUS = {
@@ -162,12 +165,13 @@ def check_issue() -> list[str]:
         or "opened https://github.com/o/r/issues/1" not in opened.stdout
     ):
         problems.append(
-            f"the issue was not reported as opened: {opened.stdout}{opened.stderr}"
+            "the issue was not reported as opened:\n"
+            + quoted(opened.stdout + opened.stderr)
         )
     if not FakeGitHub.received or FakeGitHub.received[0] != want:
         problems.append(f"GitHub received {FakeGitHub.received[:1]}, not {want}")
-    if refused.returncode != 1 or "could not open the issue" not in refused.stderr:
-        problems.append(f"a refusal ended with: {refused.stderr}")
+    if refused.returncode != 1 or "the issue could not be opened" not in refused.stderr:
+        problems.append("a refusal ended with:\n" + quoted(refused.stderr))
     if "Traceback" in opened.stderr + refused.stderr:
         problems.append("a traceback")
     return problems
@@ -203,18 +207,20 @@ def main() -> None:
         shown = url.replace(base, "") or url
         print(f"{'ok  ' if ok else 'FAIL'}  {shown}: {got} ({reason})")
         if not ok:
-            print(f"        expected {want}")
+            print(test_failure(TEST, f"{shown}: expected {want}, got {got}.") + "\n")
 
     text, failed = report(found, results)
     checks = [
         (failed, "the report fails when a link is dead"),
         (
-            f"- {base}/gone (HTTP 404): on index.html" in text,
-            "the report lists a dead link with its page",
+            f"index.md:\nError: the link {base}/gone is dead (HTTP 404)." in text,
+            "the report lists a dead link with its page, as where, Error and Fix",
         ),
         (
-            "## Could not check" in text and f"{base}/busy (HTTP 429)" in text,
-            "the report lists what could not be checked",
+            "## Could not check" in text
+            and f"index.md:\nWarning: the link {base}/busy could not be checked "
+            "(HTTP 429)" in text,
+            "the report lists what could not be checked, as warnings",
         ),
         ("#local" not in text, "links inside the site are left out"),
     ]
@@ -227,7 +233,7 @@ def main() -> None:
     failures += bool(problems)
     print(f"{'ok  ' if not problems else 'FAIL'}  the link job's issue is opened")
     for p in problems:
-        print(f"        {p}")
+        print(test_failure(TEST, p) + "\n")
     if failures:
         print(text)
         sys.exit(f"{failures} external link test(s) failed.")

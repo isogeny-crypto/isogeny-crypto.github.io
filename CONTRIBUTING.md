@@ -94,7 +94,7 @@ If something goes wrong:
 
 ### Before your next change
 
-Bring your fork up to date: on its main page, click **Sync fork → Update branch**. Then start again at *Make a change*.
+Bring your fork up to date: on its main page, click **Sync fork**, then **Update branch**. Then start again at *Make a change*.
 
 ## 2. Scope
 

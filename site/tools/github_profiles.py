@@ -93,8 +93,14 @@ def main() -> None:
         commits = latest_commits()
     except (OSError, subprocess.CalledProcessError) as e:
         sys.exit(
-            f"github_profiles: git can't read the history ({e}); run it in a clone of "
-            "the repository."
+            wiki.message(
+                "github_profiles",
+                wiki.Problem(
+                    f"git can't read the history ({e}).",
+                    "run it in a clone of the repository (git clone), which has the "
+                    "history.",
+                ),
+            )
         )
     try:
         for email, sha in commits.items():
@@ -103,8 +109,17 @@ def main() -> None:
                 found[email] = login
     except (urllib.error.URLError, OSError, ValueError) as e:
         print(
-            f"github_profiles: warning: stopped after {len(found)} of {len(commits)} "
-            f"authors, so the rest are credited by their git names: {e}",
+            wiki.message(
+                "github_profiles",
+                wiki.Problem(
+                    f"GitHub's API stopped answering after {len(found)} of "
+                    f"{len(commits)} authors ({e}), so the rest are credited by "
+                    "their git names.",
+                    "nothing needs doing: the next build tries again.",
+                ),
+                warn=True,
+            )
+            + "\n",
             file=sys.stderr,
         )
     OUT.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")

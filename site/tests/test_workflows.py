@@ -43,7 +43,22 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "site" / "tools"))
 import github_summary  # noqa: E402
-from wiki import Problem, message  # noqa: E402
+from wiki import Problem, message, test_failure  # noqa: E402
+
+TEST = "site/tests/test_workflows.py"
+PINS_FIX = (
+    "make the workflow match the Makefile's pins (DEBIAN_IMAGE, DEBIAN_PACKAGES, "
+    "DEBIAN_PACKAGES_CODE), or change the Makefile, which holds them."
+)
+
+
+def workflow_problem(p: str) -> str:
+    """A problem check() found, as a message on its workflow's file."""
+    name, _, rest = p.partition(": ")
+    if not name.endswith(".yml") or not rest:
+        return message("Makefile", Problem(p + ".", PINS_FIX))
+    return message(f".github/workflows/{name}", Problem(rest + ".", PINS_FIX))
+
 
 WORKFLOWS = ROOT / ".github" / "workflows"
 BUILD = "build.yml"
@@ -198,8 +213,9 @@ def main() -> None:
     failed = 0
 
     problems = check(makefile, workflows)
-    for p in problems:
-        print(f"FAIL  {p}")
+    if problems:
+        print("FAIL  the workflows match the Makefile's pins")
+        print("\n\n".join(workflow_problem(p) for p in problems) + "\n")
     failed += bool(problems)
     if not problems:
         names = ", ".join(sorted(workflows))
@@ -271,9 +287,14 @@ def main() -> None:
         if any(expect in p for p in problems):
             print(f"ok    {label}: caught")
         else:
+            print(f"FAIL  {label}")
             print(
-                f"FAIL  {label}: expected a message containing {expect!r}, "
-                f"got {problems}"
+                test_failure(
+                    TEST,
+                    f"{label}: expected a problem containing {expect!r}, got "
+                    f"{problems}.",
+                )
+                + "\n"
             )
             failed += 1
 
@@ -283,9 +304,14 @@ def main() -> None:
     failed += not ok
     print(f"{'ok  ' if ok else 'FAIL'}  the Summary page and the annotations")
     for p in problems:
-        print(f"        {p}")
+        print(test_failure(TEST, p + ".") + "\n")
     if not control:
-        print("        control: with a plain fence the log should leak, and didn't")
+        print(
+            test_failure(
+                TEST, "control: with a plain fence the log should leak, and didn't."
+            )
+            + "\n"
+        )
 
     print(f"test_workflows: {'all passed' if not failed else f'{failed} failed'}.")
     sys.exit(1 if failed else 0)

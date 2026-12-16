@@ -67,6 +67,15 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SITE / "tools"))
+from wiki import quoted, test_failure  # noqa: E402
+
+TEST = "site/tests/test_colors.py"
+COLORS_FIX = (
+    "change the colors in site/css/style.css, site/filters/tikz.lua or "
+    "site/filters/discs.lua until they pass; the top of this test explains each "
+    "check."
+)
 CSS = SITE / "css" / "style.css"
 TIKZ = SITE / "filters" / "tikz.lua"
 DISCS = SITE / "filters" / "discs.lua"
@@ -632,8 +641,12 @@ def main() -> None:
         nonlocal failures
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'}  {label}")
-        for d in list(details)[:15]:
-            print(f"        {d}")
+        shown = list(details)[:15]
+        if shown:
+            print(
+                test_failure(TEST, f"{label}:\n" + quoted("\n".join(shown)), COLORS_FIX)
+                + "\n"
+            )
 
     for label, check in CHECKS:
         problems = check(css, lua, discs, form)

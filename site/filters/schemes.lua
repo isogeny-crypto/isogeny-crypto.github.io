@@ -79,8 +79,9 @@ local lists -- list name -> pandoc.BulletList, built on first use
 local function line(list, e, year)
   local name = stringify(e.name or "")
   if not year then
-    warn("schemes.yml: '" .. name .. "' has no year (bib key '"
-      .. stringify(e.bib or "") .. "' not in references.bib)")
+    warn("schemes.yml: '" .. name .. "' has no year, because its bib key '"
+      .. stringify(e.bib or "") .. "' is not in references.bib. Add the paper to "
+      .. "references.bib with that key; make lint says more.")
   end
   local attrs = {}
   for k, v in stringify(e.disc or ""):gmatch("([%w-]+)=(%d+)") do
@@ -135,7 +136,8 @@ function Div(el)
   end
   local list = el.attributes["list"]
   if not lists[list] then
-    warn("index.md: no list '" .. tostring(list) .. "' in schemes.yml")
+    warn("index.md: schemes.yml has no list '" .. tostring(list) .. "'. Use the "
+      .. "name of one of its lists in the placeholder.")
     return {}
   end
   return pandoc.Div({ lists[list] }, pandoc.Attr("", { "unlisted-schemes" }))

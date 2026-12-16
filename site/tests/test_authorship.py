@@ -53,7 +53,9 @@ TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "tools"))
 from check_authorship import check, commits_in  # noqa: E402
 from github_authorship import Api, Json, run  # noqa: E402
-from wiki import GIT, ROOT, read_messages  # noqa: E402
+from wiki import GIT, ROOT, quoted, read_messages, show, test_failure  # noqa: E402
+
+TEST = "site/tests/test_authorship.py"
 
 CHECK = TESTS.parent / "tools" / "check_authorship.py"
 
@@ -412,9 +414,14 @@ def main() -> None:
                         else f"a problem containing {expected!r}"
                     )
                 )
-                print(f"        expected {want}; found:")
-                for p in problems or ["(nothing)"]:
-                    print(f"        {p}")
+                print(
+                    test_failure(
+                        TEST,
+                        f"{group}: {label}: expected {want}; found:\n"
+                        + quoted(show(problems) or "(nothing)"),
+                    )
+                    + "\n"
+                )
     if failures:
         sys.exit(f"{failures} authorship test(s) failed.")
     print("all authorship tests passed")

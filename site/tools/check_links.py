@@ -34,7 +34,7 @@ from pathlib import Path
 from urllib.parse import SplitResult, unquote, urlsplit
 
 import wiki
-from wiki import Problem, message, show
+from wiki import Problem, message, show, source_of
 
 SOURCE_SUFFIXES = (".md",)
 URL_REF = re.compile(r"url\(\s*['\"]?#([^'\")\s]+)")
@@ -98,11 +98,6 @@ class Page(HTMLParser):
             self.skipping = (tag, depth) if depth else None
         if tag == "div" and self.references:
             self.references -= 1
-
-
-def source_of(rel: str) -> str:
-    """The source of a built page: 'schemes/x/y.html' -> 'schemes/x/y.md'."""
-    return "site/404.md" if rel == "404.html" else rel.removesuffix(".html") + ".md"
 
 
 def check_outside(pages: dict[str, Page], policy: wiki.LinkPolicy) -> list[str]:

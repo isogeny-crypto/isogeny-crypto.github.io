@@ -177,7 +177,15 @@ def tracked(root: Path) -> list[str]:
         [GIT, "-C", str(root), "ls-files", "-z"], capture_output=True, check=False
     )
     if git.returncode != 0:
-        sys.exit(f"check_text: git ls-files failed in {root}: run it in a clone.")
+        sys.exit(
+            message(
+                "check_text",
+                Problem(
+                    f"git ls-files failed in {root}.",
+                    "run it in a clone of the repository (git clone).",
+                ),
+            )
+        )
     # A name that isn't UTF-8 keeps its bytes as surrogates; check() reports it.
     names = git.stdout.decode("utf-8", errors="surrogateescape")
     return [p for p in names.split("\0") if p]

@@ -12,7 +12,8 @@ matched by its doi field (or a DOI in its url); an entry without one is
 searched for by title and first author. An entry with no Crossref record yet
 (accepted, proceedings not out) is checked against its IACR ePrint instead.
 
-Each finding has a level:
+Each finding is a message at the entry's line, saying the Error and its Fix
+(wiki.message), and has a level:
   fix   safe to apply automatically; --fix writes it to references.bib:
         the doi (exact match only), missing pages/volume/number, and the
         capitalization of the title or an author's name
@@ -21,10 +22,10 @@ Each finding has a level:
   note  worth a look: a possible DOI with a different title, a given name
         that differs, an ePrint whose title or authors differ
 
-Exits 1 if any diff remains, except with --changed (make test, CI): there a
-diff is a warning, printed as a "warning:" line naming the entries, and the
-exit code is 0, because Crossref and an entry can differ for good reasons
-(an ePrint title, say). The reviewer decides.
+A diff is an error and a fix or a note a warning. Exits 1 if any diff remains,
+except with --changed (make test, CI): there a diff is a warning too, and the
+exit code is 0, because Crossref and an entry can differ for good reasons (an
+ePrint title, say). The reviewer decides.
 
 Needs network access the first time; answers are cached for a week. Optional:
 set BIBCHECK_MAILTO to an email address to use Crossref's faster "polite"
@@ -195,7 +196,17 @@ def changed_keys(base: str) -> set[str] | None:
         ).stdout
     except (OSError, subprocess.CalledProcessError):
         print(
-            f"verify_bib: can't read references.bib at '{base}'; checking every entry"
+            wiki.message(
+                "verify_bib",
+                wiki.Problem(
+                    f"references.bib can't be read at '{base}', so every entry is "
+                    "checked, not only the new or changed ones.",
+                    "nothing to do; to check only the changed entries, run it in a "
+                    "clone that has origin/main (git fetch origin).",
+                ),
+                warn=True,
+            )
+            + "\n"
         )
         return None
     before = {it.key: it for it in parse(old) if isinstance(it, BibEntry)}
@@ -233,7 +244,16 @@ def main() -> int:
     keys = {it.key for it in entries}
     unknown = set(args.keys) - keys
     if unknown:
-        sys.exit(f"verify_bib: no such key(s): {', '.join(sorted(unknown))}")
+        sys.exit(
+            wiki.message(
+                "verify_bib",
+                wiki.Problem(
+                    f"references.bib has no entry {', '.join(sorted(unknown))}.",
+                    "check the key, as it is written after @inproceedings{ (or "
+                    "@article{) in references.bib.",
+                ),
+            )
+        )
     selected = set(args.keys) or keys
     if args.changed:
         changed = changed_keys(args.changed)
@@ -244,26 +264,23 @@ def main() -> int:
                 return 0
 
     counts = {"fix": 0, "diff": 0, "note": 0}
-    differ: list[str] = []
+    found: list[str] = []
     for item in entries:
         key = item.key
         if key not in selected:
             continue
         fields = dict(item.fields)
-        findings = list(check_entry(item.type, fields))
-        if not findings:
-            continue
-        print(f"[{key}]")
-        for level, message, fix in findings:
+        for level, what, fix in check_entry(item.type, fields):
             counts[level] += 1
-            if level == "diff" and key not in differ:
-                differ.append(key)
             if level == "fix" and args.fix and fix:
                 fields[fix[0]] = fix[1]
-                level = "fixed"
-            print(f"  {level:<5}  {message}")
+                print(f"verify_bib: [{key}] fixed: {what}")
+                continue
+            found.append(finding(item, level, what, bool(args.changed)))
         if args.fix:
             item.fields = list(fields.items())
+    if found:
+        print(wiki.show(found) + "\n")
 
     if args.fix and counts["fix"]:
         wiki.BIB.write_text(format_items(items), encoding="utf-8")
@@ -274,26 +291,34 @@ def main() -> int:
             " (apply with --fix)." if counts["fix"] else "."
         )
     print(
-        f"\nverify_bib: {len(selected)} entries checked: {counts['diff']} diff, "
+        f"verify_bib: {len(selected)} entries checked: {counts['diff']} diff, "
         f"{counts['note']} note, {fixes}"
     )
-    if args.changed and differ:
-        verb = "differs" if len(differ) == 1 else "differ"
-        print(
-            wiki.message(
-                "references.bib",
-                wiki.Problem(
-                    f"{', '.join(differ)} {verb} from Crossref's record, as shown "
-                    "above.",
-                    "nothing, unless the reviewer asks: the reviewer compares the "
-                    "entries with the papers and decides. " + wiki.see("bibliography"),
-                ),
-                warn=True,
-            )
-            + "\n"
-        )
-        return 0
-    return 1 if counts["diff"] else 0
+    # With --changed (CI, make test) a difference is advice for the reviewer.
+    return 1 if counts["diff"] and not args.changed else 0
+
+
+# How to make each kind of finding go away.
+FINDING_FIX = {
+    "fix": "run make verify-bib ARGS='--fix {key}' to apply it, or change the entry "
+    "by hand.",
+    "diff": "check the paper, and correct the entry if it is wrong; if Crossref is "
+    "wrong, keep the entry: the reviewer decides. " + wiki.see("bibliography"),
+    "note": "check it against the paper; if the entry is right, nothing needs doing.",
+}
+
+
+def finding(item: BibEntry, level: str, what: str, advice: bool) -> str:
+    """A finding as a message: a difference is an error, except as advice (in
+    CI); a fix or a note is a warning."""
+    return wiki.message(
+        f"references.bib:{item.line}",
+        wiki.Problem(
+            f"the entry [{item.key}]: {what}.",
+            FINDING_FIX[level].format(key=item.key),
+        ),
+        warn=level != "diff" or advice,
+    )
 
 
 if __name__ == "__main__":

@@ -49,7 +49,9 @@ from build import (  # noqa: E402
     stop_on_warnings,
     undo_rewrites,
 )
-from wiki import read_messages  # noqa: E402
+from wiki import quoted, read_messages, test_failure  # noqa: E402
+
+TEST = "site/tests/test_maths.py"
 
 PANDOC = os.environ.get("PANDOC", "pandoc")
 
@@ -133,7 +135,14 @@ def convert(
         check=False,
     )
     if r.returncode:
-        sys.exit(f"pandoc failed:\n{r.stderr}")
+        sys.exit(
+            test_failure(
+                TEST,
+                "Pandoc failed on the test's formulas:\n" + quoted(r.stderr),
+                "check that Pandoc works (pandoc --version) and is the version the "
+                "Makefile asks for.",
+            )
+        )
     return MATH.findall(r.stdout), [
         line for line in r.stderr.splitlines() if line.strip()
     ]
@@ -301,8 +310,9 @@ def main() -> None:
     def report(ok: bool, label: str, problems: Iterable[str] = ()) -> None:
         nonlocal failures
         print(f"{'ok  ' if ok else 'FAIL'}  {label}")
-        for p in () if ok else problems:
-            print(f"        {p}")
+        shown = [] if ok else list(problems)
+        if shown:
+            print(test_failure(TEST, f"{label}:\n" + quoted("\n".join(shown))) + "\n")
         failures += not ok
 
     check_cases(report)

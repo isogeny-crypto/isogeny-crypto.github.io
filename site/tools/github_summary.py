@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-from wiki import ROOT, Message, read_messages
+from wiki import ROOT, Message, Problem, message, read_messages
 
 # What each make target checks, in plain words (the Makefile's `test` and
 # `lint-code`).
@@ -145,7 +145,15 @@ def annotations(log: str) -> list[str]:
 
 def main() -> None:
     if len(sys.argv) != 3:
-        sys.exit("usage: github_summary.py LOG OUTCOME")
+        sys.exit(
+            message(
+                "github_summary",
+                Problem(
+                    "it needs two arguments.",
+                    "run it as: github_summary.py LOG OUTCOME",
+                ),
+            )
+        )
     path, outcome = Path(sys.argv[1]), sys.argv[2]
     log = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
     out = os.environ.get("GITHUB_STEP_SUMMARY")

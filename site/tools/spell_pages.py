@@ -14,6 +14,7 @@ Python standard library only. Written from scratch for the wiki.
 import re
 import subprocess
 import sys
+from typing import NoReturn
 
 from wiki import Problem, message, show
 
@@ -21,18 +22,31 @@ from wiki import Problem, message, show
 FINDING = re.compile(r"(.+?:\d+): (.+?) ==> (.+)")
 
 
+def fail(error: str, fix: str) -> NoReturn:
+    sys.exit(message("spell_pages", Problem(error, fix)))
+
+
 def main() -> None:
     if len(sys.argv) < 2:
-        sys.exit("spell_pages: usage: spell_pages.py CODESPELL [options] FILE ...")
+        fail(
+            "it needs codespell's command.",
+            "run it as: spell_pages.py CODESPELL [options] FILE ...",
+        )
     try:
         run = subprocess.run(
             sys.argv[1:], capture_output=True, encoding="utf-8", check=False
         )
     except OSError as e:
-        sys.exit(f"spell_pages: can't run {sys.argv[1]}: {e}")
+        fail(
+            f"{sys.argv[1]} can't be run: {e}",
+            "install codespell (it is in DEBIAN_PACKAGES_CODE, in the Makefile).",
+        )
     # codespell exits 65 when it finds something, 0 when it doesn't.
     if run.returncode not in (0, 65):
-        sys.exit(f"spell_pages: {sys.argv[1]} failed:\n{run.stderr}")
+        fail(
+            f"{sys.argv[1]} failed:\n{run.stderr.strip()}",
+            "the lines above are codespell's own: they say what went wrong.",
+        )
     findings = [line for line in run.stdout.splitlines() if line.strip()]
     warnings = []
     for line in findings:

@@ -46,7 +46,9 @@ SITE = TESTS.parent
 FILTER = SITE / "filters" / "tikz.lua"
 sys.path.insert(0, str(SITE))
 from build import check_tools, run_limited, time_limit, too_slow  # noqa: E402
-from wiki import read_messages  # noqa: E402
+from wiki import quoted, read_messages, test_failure  # noqa: E402
+
+TEST = "site/tests/test_diagrams.py"
 
 PANDOC = os.environ.get("PANDOC", "pandoc")
 LATEX = os.environ.get("LATEX", "latex")
@@ -320,8 +322,9 @@ def main() -> None:
     def report(ok: bool, label: str, problems: Iterable[str] = ()) -> None:
         nonlocal failures
         print(f"{'ok  ' if ok else 'FAIL'}  {label}")
-        for p in problems:
-            print(f"        {p}")
+        shown = list(problems)
+        if shown:
+            print(test_failure(TEST, f"{label}:\n" + quoted("\n".join(shown))) + "\n")
         failures += not ok
 
     with tempfile.TemporaryDirectory() as tmp:

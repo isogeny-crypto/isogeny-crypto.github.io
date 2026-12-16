@@ -112,6 +112,38 @@ def show(messages: list[str]) -> str:
     return "\n\n".join(messages)
 
 
+# The Fix for a problem in the built site that a page's text can't cause:
+# pages are built without raw HTML, so it comes from the build itself.
+BUILD_FIX = (
+    "this comes from the build, not from the page's text: a maintainer looks for "
+    "the cause in site/template.html, site/filters/ or site/build.py. If you see "
+    "it in a pull request, say so there."
+)
+
+
+# The Fix for a test case that went wrong: the check, or what it reads, changed.
+TEST_FIX = (
+    "the check no longer does what this case expects: look at what changed in the "
+    "check, or in what it reads, and correct whichever is wrong."
+)
+
+
+def quoted(output: str) -> str:
+    """A tool's output inside a message: indented, so its own messages stay
+    part of this one."""
+    return "\n".join("  " + line for line in output.strip("\n").splitlines())
+
+
+def test_failure(test: str, error: str, fix: str = TEST_FIX) -> str:
+    """A test case that went wrong, as a message naming the test's file."""
+    return message(test, Problem(error, fix))
+
+
+def source_of(built: str) -> str:
+    """The source of a built page: 'schemes/x/y.html' -> 'schemes/x/y.md'."""
+    return "site/404.md" if built == "404.html" else built.removesuffix(".html") + ".md"
+
+
 class Message(NamedTuple):
     """A message read back from a tool's output."""
 
@@ -431,7 +463,14 @@ def technique_keys() -> list[str]:
     keys = re.findall(r'\{\s*key\s*=\s*"([a-z-]+)",', text)
     if not keys:
         raise SystemExit(
-            f"wiki.py: no techniques found in {DISCS_LUA.relative_to(ROOT)}"
+            message(
+                DISCS_LUA.relative_to(ROOT).as_posix(),
+                Problem(
+                    "no techniques were found in TECHNIQUES.",
+                    'write each as { key = "torsion", ... }, as the file\'s comments '
+                    "show.",
+                ),
+            )
         )
     return keys
 

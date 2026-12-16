@@ -12,6 +12,9 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import NoReturn
+
+from wiki import Problem, message
 
 
 def open_issue(
@@ -34,19 +37,31 @@ def open_issue(
         return url
 
 
+def fail(error: str, fix: str) -> NoReturn:
+    sys.exit(message("github_issue", Problem(error, fix)))
+
+
 def main() -> None:
     if len(sys.argv) != 4:
-        sys.exit("usage: github_issue.py TITLE LABEL FILE")
+        fail("it needs three arguments.", "run it as: github_issue.py TITLE LABEL FILE")
     title, label, path = sys.argv[1:]
     repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_TOKEN")
     if not repo or not token:
-        sys.exit("github_issue: GITHUB_REPOSITORY and GITHUB_TOKEN must be set")
+        fail(
+            "GITHUB_REPOSITORY or GITHUB_TOKEN is not set: this runs in GitHub "
+            "Actions.",
+            "run it from the link job (.github/workflows/links.yml).",
+        )
     api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
     try:
         body = Path(path).read_text(encoding="utf-8")
         url = open_issue(api, repo, token, title, label, body)
     except (OSError, ValueError, urllib.error.URLError) as e:
-        sys.exit(f"github_issue: could not open the issue: {e}")
+        fail(
+            f"the issue could not be opened: {e}",
+            "run the job again (Re-run all jobs, on its page); if it keeps failing, "
+            "see https://www.githubstatus.com.",
+        )
     print(f"github_issue: opened {url}")
 
 

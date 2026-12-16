@@ -36,7 +36,17 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "tools"))
 from check_links import check  # noqa: E402
-from wiki import ROOT, read_messages  # noqa: E402
+from wiki import (  # noqa: E402
+    ROOT,
+    Problem,
+    message,
+    quoted,
+    read_messages,
+    show,
+    test_failure,
+)
+
+TEST = "site/tests/test_links.py"
 
 SITE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "docs"
 # A change made to a copy of the built site.
@@ -149,14 +159,21 @@ CASES: list[tuple[str, Change, str]] = [
 
 def main() -> None:
     if not (SITE / "index.html").exists():
-        sys.exit(f"test_links: no built site in {SITE}; run `make build` first.")
+        sys.exit(
+            message(
+                "test_links",
+                Problem(
+                    f"there is no built site in {SITE}.", "run `make build` first."
+                ),
+            )
+        )
     failures = 0
     count, problems = check(SITE)
     ok = not problems
     failures += not ok
     print(f"{'ok  ' if ok else 'FAIL'}  the built site ({count} pages) passes")
-    for p in problems:
-        print(f"        {p}")
+    if problems:
+        print(show(problems) + "\n")
     for label, change, expected in CASES:
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / "site"
@@ -170,10 +187,14 @@ def main() -> None:
         print(f"{'ok  ' if ok else 'FAIL'}  {label}")
         if not ok:
             print(
-                f"        expected a problem containing {expected!r}; the check said:"
+                test_failure(
+                    TEST,
+                    f"{label}: expected a problem containing {expected!r}, as where, "
+                    "Error and Fix; the check said:\n"
+                    + quoted(show(problems) or "(nothing)"),
+                )
+                + "\n"
             )
-            for p in problems or ["(nothing)"]:
-                print(f"        {p}")
     if failures:
         sys.exit(f"{failures} link test(s) failed.")
     print("all link tests passed")

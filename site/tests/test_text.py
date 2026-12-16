@@ -29,7 +29,9 @@ from check_text import (  # noqa: E402
     check_layout,
     tracked,
 )
-from wiki import GIT, read_messages  # noqa: E402
+from wiki import GIT, read_messages, test_failure  # noqa: E402
+
+TEST = "site/tests/test_text.py"
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -97,7 +99,7 @@ def report(label: str, problems: list[str], expected: str | None) -> bool:
         detail = f"expected a message containing {expected!r}, got {problems}"
     print(f"{'ok  ' if ok else 'FAIL'}  {label}")
     if not ok:
-        print(f"        {detail}")
+        print(test_failure(TEST, f"{label}: {detail}.") + "\n")
     return ok
 
 

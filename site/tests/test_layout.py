@@ -5,7 +5,8 @@
 
 Each check runs on the built site and must pass. Then each runs again on a copy
 of the site broken on purpose in the way that check guards against, and must
-fail, which shows it can catch the problem:
+fail, which shows it can catch the problem. Each problem is a message saying
+where, the Error and its Fix (wiki.message):
 
   sitemap        sitemap.xml lists exactly the published pages, at SITE_URL
   robots         robots.txt points to the sitemap
@@ -46,7 +47,21 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent))
 from build import ROOT, SECTIONS, out_path, pages, sort_key, title  # noqa: E402
-from wiki import SITE_URL  # noqa: E402
+from wiki import (  # noqa: E402
+    BUILD_FIX,
+    SITE_URL,
+    Problem,
+    message,
+    read_messages,
+    show,
+    source_of,
+)
+
+
+def problem_at(where: str, error: str, fix: str = BUILD_FIX) -> str:
+    """A problem in the built site, as a message."""
+    return message(where, Problem(error, fix))
+
 
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "docs"
 PUBLISHED = pages()
@@ -67,7 +82,13 @@ class Site:
 
 def load() -> Site:
     if not (OUT / "sitemap.xml").exists():
-        sys.exit(f"test_layout: no built site in {OUT}; run `make build` first.")
+        sys.exit(
+            problem_at(
+                "test_layout",
+                f"there is no built site in {OUT}.",
+                "run `make build` first.",
+            )
+        )
     return Site(
         pages={
             p.relative_to(OUT).as_posix(): p.read_text(encoding="utf-8")
@@ -117,28 +138,36 @@ def check_sitemap(site: Site) -> list[str]:
     if found == want:
         return []
     missing, extra = sorted(set(want) - set(found)), sorted(set(found) - set(want))
-    return [f"sitemap.xml: missing {missing}, extra {extra}, or a URL twice"]
+    return [
+        problem_at(
+            "site/build.py",
+            f"sitemap.xml is missing {missing}, has {extra} too, or lists a URL "
+            "twice.",
+        )
+    ]
 
 
 def check_robots(site: Site) -> list[str]:
     return (
         []
         if f"Sitemap: {SITE_URL}sitemap.xml" in site.robots
-        else ["robots.txt: no Sitemap line"]
+        else [problem_at("site/build.py", "robots.txt has no Sitemap line.")]
     )
 
 
 def check_404(site: Site) -> list[str]:
     text = site.pages.get("404.html")
     if text is None:
-        return ["404.html is missing"]
+        return [problem_at("site/404.md", "404.html is missing.")]
     problems = [
-        f"404.html: '{u}' does not start from the site root"
+        problem_at("site/404.md", f"the link '{u}' does not start from the site root.")
         for u in re.findall(r'(?:href|src)="([^"]+)"', text)
         if not re.match(r"(https?:|mailto:|#|/)", u)
     ]
     if "Edit this page" in text:
-        problems.append("404.html: has an 'Edit this page' link")
+        problems.append(
+            problem_at("site/404.md", "the page has an 'Edit this page' link.")
+        )
     return problems
 
 
@@ -154,7 +183,14 @@ def check_sidebar_order(site: Site) -> list[str]:
             found = [h[len(root) :] for h in sidebar_lists(text).get(label, [])]
             if found != want:
                 problems.append(
-                    f"{name}: sidebar list '{label}' is {found}, expected {want}"
+                    message(
+                        source_of(name),
+                        Problem(
+                            f"the sidebar's list '{label}' is {found}, but it should "
+                            f"be {want}.",
+                            BUILD_FIX,
+                        ),
+                    )
                 )
     return problems
 
@@ -175,7 +211,11 @@ def check_title_maths(site: Site) -> list[str]:
         h1 = re.search(r"<h1>(.*?)</h1>", text, re.S)
         for what, m in [("sidebar", link), ("breadcrumb", crumb), ("heading", h1)]:
             if not m or "<math" not in m.group(0):
-                problems.append(f"{name}: the title in the {what} has lost its maths")
+                problems.append(
+                    problem_at(
+                        source_of(name), f"the title in the {what} has lost its maths."
+                    )
+                )
     return problems
 
 
@@ -183,11 +223,15 @@ def check_home(site: Site) -> list[str]:
     text = site.pages[HOME]
     problems = []
     if "<h2>On this page</h2>" not in text:
-        problems.append("index.html: no 'On this page' list")
+        problems.append(
+            problem_at("index.md", "the home page has no 'On this page' list.")
+        )
     if "header-section-number" in text:
-        problems.append("index.html: headings are numbered")
+        problems.append(
+            problem_at("index.md", "the home page's headings are numbered.")
+        )
     if 'class="breadcrumb"' in text:
-        problems.append("index.html: has a breadcrumb")
+        problems.append(problem_at("index.md", "the home page has a breadcrumb."))
     return problems
 
 
@@ -199,10 +243,14 @@ def check_numbering(site: Site) -> list[str]:
             title = re.sub(r"<[^>]+>", "", inner).strip()
             if 'class="unnumbered"' in attrs:
                 if title != "References":
-                    problems.append(f"{name}: '{title}' is not numbered")
+                    problems.append(
+                        problem_at(
+                            source_of(name), f"the heading '{title}' is not numbered."
+                        )
+                    )
                 continue
             if title == "References":
-                problems.append(f"{name}: References is numbered")
+                problems.append(problem_at(source_of(name), "References is numbered."))
             if level == "2":
                 counts = [counts[0] + 1, 0]
                 want = str(counts[0])
@@ -211,7 +259,12 @@ def check_numbering(site: Site) -> list[str]:
                 want = f"{counts[0]}.{counts[1]}"
             m = re.search(r'class="header-section-number">([\d.]+)</span>', inner)
             if not m or m.group(1) != want:
-                problems.append(f"{name}: '{title}' should be numbered {want}")
+                problems.append(
+                    problem_at(
+                        source_of(name),
+                        f"the heading '{title}' should be numbered {want}.",
+                    )
+                )
     return problems
 
 
@@ -233,7 +286,10 @@ def check_breadcrumb(site: Site) -> list[str]:
             or 'aria-current="page"' not in crumb.group(1)
         ):
             problems.append(
-                f"{name}: no breadcrumb linking to its list on the home page"
+                problem_at(
+                    source_of(name),
+                    "the page has no breadcrumb linking to its list on the home page.",
+                )
             )
     return problems
 
@@ -249,7 +305,9 @@ def check_narrow(site: Site) -> list[str]:
             or "Report an issue" not in end.group(1)
             or (name != "404.html" and "Edit this page" not in end.group(1))
         ):
-            problems.append(f"{name}: no page links at the end of the page")
+            problems.append(
+                problem_at(source_of(name), "the page has no page links at its end.")
+            )
     return problems
 
 
@@ -258,7 +316,14 @@ def check_unique_ids(site: Site) -> list[str]:
     for name, text in site.pages.items():
         twice = [i for i, n in Counter(Ids(text).ids).items() if n > 1]
         if twice:
-            problems.append(f"{name}: ids used more than once: {twice}")
+            problems.append(
+                problem_at(
+                    source_of(name),
+                    f"the page uses these ids more than once: {', '.join(twice)}.",
+                    "if the page gives two headings the same {#id}, change one of "
+                    "them. Otherwise " + BUILD_FIX,
+                )
+            )
     return problems
 
 
@@ -269,18 +334,32 @@ def check_search(site: Site) -> list[str]:
     for e in site.search:
         name, _, anchor = e["url"].partition("#")
         covered.add(name)
+        where = source_of(name)
         if name not in ids or (anchor and anchor not in ids[name]):
-            problems.append(f"search.json: {e['url']} does not exist")
+            problems.append(
+                problem_at(
+                    where, f"search.json points at {e['url']}, which doesn't exist."
+                )
+            )
         if re.search(r"\\[A-Za-z]", e["text"]):
-            problems.append(f"search.json: {e['url']} holds TeX")
+            problems.append(
+                problem_at(where, f"search.json's entry for {e['url']} holds TeX.")
+            )
         if re.match(r"\d", e["section"]):
             problems.append(
-                f"search.json: {e['url']}: section '{e['section']}' starts with its "
-                "number"
+                problem_at(
+                    where,
+                    f"search.json's entry for {e['url']}: the section "
+                    f"'{e['section']}' starts with its number.",
+                )
             )
     missing = {out_path(p).as_posix() for p in PUBLISHED} - covered
     if missing:
-        problems.append(f"search.json: no entries for {sorted(missing)}")
+        problems.append(
+            problem_at(
+                "site/build.py", f"search.json has no entries for {sorted(missing)}."
+            )
+        )
     return problems
 
 
@@ -293,7 +372,14 @@ def check_scroll(site: Site) -> list[str]:
             )
         )
         if bare:
-            problems.append(f"{name}: {bare} display formula(s) outside a scroll box")
+            problems.append(
+                problem_at(
+                    source_of(name),
+                    f"{bare} display formula(s) are outside a scroll box.",
+                    "a maintainer looks at site/filters/maths.lua, which puts each "
+                    "formula in its box.",
+                )
+            )
     return problems
 
 
@@ -325,10 +411,14 @@ def check_menu(site: Site) -> list[str]:
         )
         shows_button = ".nav-toggle" in selector and display not in (None, "none")
         if (hides_sidebar or shows_button) and "scripting: enabled" not in media:
-            where = f" (@media {media})" if media else ""
+            inside = f" (@media {media})" if media else ""
             problems.append(
-                f"style.css: '{selector}' {{{decl.strip()}}} applies without "
-                f"JavaScript{where}"
+                problem_at(
+                    "site/css/style.css",
+                    f"'{selector}' {{{decl.strip()}}} applies without "
+                    f"JavaScript{inside}, so the sidebar would be hidden for good.",
+                    "put the rule under @media (scripting: enabled).",
+                )
             )
     return problems
 
@@ -344,8 +434,11 @@ def check_search_box(site: Site) -> list[str]:
         []
         if hidden
         else [
-            "style.css: the search box shows without JavaScript, where it does "
-            "nothing; hide .search under @media (scripting: none)"
+            problem_at(
+                "site/css/style.css",
+                "the search box shows without JavaScript, where it does nothing.",
+                "hide .search under @media (scripting: none).",
+            )
         ]
     )
 
@@ -490,13 +583,22 @@ def main() -> None:
     for label, check, breaker in CHECKS:
         problems = check(site)
         caught = check(breaker(site))
-        ok = not problems and bool(caught)
+        well_formed = all(len(read_messages(c)) == 1 for c in caught)
+        ok = not problems and bool(caught) and well_formed
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'}  {label}")
-        for p in problems:
-            print(f"        {p}")
-        if not caught:
-            print("        the check did not catch its broken case")
+        if not caught or not well_formed:
+            problems.append(
+                problem_at(
+                    "site/tests/test_layout.py",
+                    f"{label}: the check did not catch its broken case, as where, "
+                    "Error and Fix.",
+                    "the check no longer catches this problem: look at what changed "
+                    "in the check, or in the site it reads.",
+                )
+            )
+        if problems:
+            print(show(problems) + "\n")
     if failures:
         sys.exit(f"{failures} layout test(s) failed.")
     print("all layout tests passed")

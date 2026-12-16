@@ -27,11 +27,14 @@ The aim is information that stays available and readable for years with little u
    - Pages work without JavaScript: maths is MathML, not drawn by a script.
    - For the build: contributor input is untrusted. TeX runs sandboxed, pages can't contain raw HTML, and diagrams pass an allowlist.
    - For CI: only GitHub's own actions, pinned, with the fewest permissions and no configured secrets. Each run installs the tools from Debian's archives, its security archive included, so they come with Debian's latest security fixes.
-5. **Accessible.**
-   - The target is WCAG 2.2 AA: automated checks test part of it, and a manual checklist, run once a year, covers the rest.
+5. **Friendly to every reader.** We try to make the wiki easy to read for everyone, and claim no more than we have checked. The steps taken so far:
    - Maths is MathML, with each formula's TeX kept alongside it, and every diagram has a text description.
-   - Text follows the reader's size setting, nothing scrolls sideways on a phone except wide formulas, tables and diagrams, and everything works from the keyboard.
-   - The palette reaches at least 5:1 contrast and is chosen to stay distinct under the three common forms of color blindness.
+   - Text follows the reader's size setting, and nothing scrolls sideways on a phone except wide formulas, tables and diagrams. The links, the search, the menu and the light/dark switch are built to work from the keyboard.
+   - The palette has at least 5:1 contrast, and its colors are chosen to stay distinct under the three common forms of color blindness.
+   - Automated checks test part of WCAG 2.2 AA, the guideline we follow, and a manual checklist is run once a year.
+   - Not there yet: screen readers don't read the maths well (Narrator with Edge, tried 2026-12-17).
+
+   Suggestions are welcome, in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new): we work them in.
 
 ## Requirements
 

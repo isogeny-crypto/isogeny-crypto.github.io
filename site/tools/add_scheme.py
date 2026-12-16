@@ -34,12 +34,16 @@ import wiki
 from format_bib import BibEntry, Item, format_entry, format_items, parse
 
 
-def fail(msg: str) -> NoReturn:
-    sys.exit(f"add_scheme: {msg}")
-
-
 def stop(problem: wiki.Problem) -> NoReturn:
-    sys.exit(wiki.message("add_scheme", problem))
+    sys.exit(wiki.message("add-scheme", problem))
+
+
+def fail(error: str, fix: str) -> NoReturn:
+    stop(wiki.Problem(error, fix))
+
+
+# A note is advice on the new entry: a Problem shown as a warning.
+Note = wiki.Problem
 
 
 def year_arg(text: str) -> str:
@@ -51,18 +55,25 @@ def year_arg(text: str) -> str:
 
 def paper_fields(
     paper: str, venue: str | None, year: str | None
-) -> tuple[str, dict[str, str], list[str]]:
-    """(etype, fields, messages) for a new references.bib entry."""
-    notes: list[str] = []
+) -> tuple[str, dict[str, str], list[Note]]:
+    """(etype, fields, notes) for a new references.bib entry."""
+    notes: list[Note] = []
     work: wiki.Work | None
     ids, doi_match = wiki.eprint_id(paper), wiki.DOI_RE.search(paper)
     record = wiki.eprint_record(*ids) if ids else None
     if ids and not record:
-        fail(f"ePrint {ids[0]}/{ids[1]} not found")
+        fail(
+            f"the ePrint {ids[0]}/{ids[1]} was not found.",
+            "check its number, such as 2024/760.",
+        )
     if doi_match:
         work = wiki.crossref_work(doi_match.group(0))
         if not work:
-            fail(f"DOI {doi_match.group(0)} not found in Crossref")
+            fail(
+                f"the DOI {doi_match.group(0)} was not found in Crossref.",
+                "check the DOI. A very new paper may not be in Crossref yet: give "
+                "its ePrint instead.",
+            )
     elif record:
         work, status = wiki.find_doi(
             record["title"], record["authors"], year=int(year) if year else None
@@ -70,11 +81,20 @@ def paper_fields(
         if status != "match":
             work = None
             notes.append(
-                "No Crossref record matches the ePrint yet (proceedings not out?), "
-                "so the entry comes from the ePrint."
+                Note(
+                    "no Crossref record matches the ePrint yet (are the proceedings "
+                    "out?), so the entry comes from the ePrint.",
+                    "once the proceedings are out, run make verify-bib "
+                    "ARGS='--fix KEY'.",
+                )
             )
     else:
-        fail(f"'{paper}' is not an ePrint ID/URL, a DOI, or a references.bib key")
+        fail(
+            f"'{paper}' is not an ePrint ID or URL, a DOI, or a key of "
+            "references.bib.",
+            "give the paper as an ePrint ID (2024/760) or URL, its DOI, or the key "
+            "of an entry already in references.bib.",
+        )
 
     if work:
         etype, fields = wiki.crossref_fields(work)
@@ -82,28 +102,39 @@ def paper_fields(
             re.search(r"\b(?:19|20)\d\d\b", c) for c in work.get("container-title", [])
         ):
             notes.append(
-                f"Crossref's year {fields['year']} is when the proceedings were "
-                "published: use the conference year (--year) if it differs."
+                Note(
+                    f"Crossref's year, {fields['year']}, is when the proceedings "
+                    "were published, which may not be the conference's year.",
+                    "if they differ, run it again with --year and the conference's "
+                    "year.",
+                )
             )
         if etype == "inproceedings" and fields["booktitle"] not in [
             v for _, v in wiki.VENUES
         ]:
             notes.append(
-                f"Unknown venue '{fields['booktitle']}': shorten it "
-                f"(see {wiki.DOCS['bibliography']}) or pass --venue."
+                Note(
+                    f"the venue '{fields['booktitle']}' is not one the wiki knows.",
+                    "run it again with --venue and the venue's short name, such as "
+                    "ASIACRYPT. " + wiki.see("bibliography"),
+                )
             )
     else:
         if not (venue and year and record):
             fail(
-                "the paper isn't in Crossref yet: give --venue (e.g. ASIACRYPT) and "
-                "--year (conference year)"
+                "the paper isn't in Crossref yet, so its venue and year aren't known.",
+                "give them: --venue (such as ASIACRYPT) and --year (the conference "
+                "year).",
             )
         etype, fields = "inproceedings", {
             "author": " and ".join(record["authors"]),
             "title": record["title"],
         }
         notes.append(
-            "Once the proceedings are out, run: make verify-bib ARGS='--fix KEY'"
+            Note(
+                "the entry comes from the ePrint, with the venue and year you gave.",
+                "once the proceedings are out, run make verify-bib ARGS='--fix KEY'.",
+            )
         )
     if venue:
         fields["journal" if etype == "article" else "booktitle"] = venue
@@ -112,7 +143,10 @@ def paper_fields(
     fields["url"] = record["url"] if record else f"https://doi.org/{fields['doi']}"
     if not record:
         notes.append(
-            "url is the DOI link: if the paper has an IACR ePrint, set url to it."
+            Note(
+                "the entry's url is the DOI link.",
+                "if the paper has an IACR ePrint, set url to the ePrint's address.",
+            )
         )
     return etype, fields, notes
 
@@ -131,21 +165,26 @@ def check_names(names: list[str], listed: list[wiki.Entry]) -> None:
             )
         if wiki.lua_slug(name) != wiki.normalize(name):
             fail(
-                f"'{name}' has a letter site/filters/schemes.lua can't fold; add it "
-                "to FOLD there and in site/tools/wiki.py"
+                f"'{name}' has a letter that site/filters/schemes.lua can't turn into "
+                "a plain one for the page's file name.",
+                "add the letter to FOLD in site/filters/schemes.lua and in "
+                "site/tools/wiki.py.",
             )
         if wiki.normalize(name) in taken:
             line = taken[wiki.normalize(name)]["line"]
-            fail(f"'{name}' is already in schemes.yml (line {line})")
+            fail(
+                f"'{name}' is already in schemes.yml, on line {line}.",
+                "choose another name, or change that line.",
+            )
 
 
 def bib_entry(
     args: argparse.Namespace, items: list[Item]
-) -> tuple[str, BibEntry | None, list[str]]:
+) -> tuple[str, BibEntry | None, list[Note]]:
     """(key, the new entry inserted in items in year order or None, notes)."""
     entries = {it.key: it for it in items if isinstance(it, BibEntry)}
     slugs = [wiki.normalize(n) for n in args.names]
-    notes: list[str] = []
+    notes: list[Note] = []
     new_entry: BibEntry | None = None
     if args.paper in entries:
         key = args.paper
@@ -153,14 +192,16 @@ def bib_entry(
         if missing:
             wanted = ", ".join(wiki.normalize(n) for n in missing)
             fail(
-                f"key '{key}' should contain {wanted}: rename it to a joint key "
-                "(msidh-mdsidh style) and update schemes.yml"
+                f"the key '{key}' doesn't contain {wanted}.",
+                "rename it to a joint key, such as msidh-mdsidh, in references.bib "
+                "and schemes.yml.",
             )
     else:
         key = "-".join(slugs)
         if key in entries:
             fail(
-                f"references.bib already has [{key}]; pass the key as PAPER to reuse it"
+                f"references.bib already has an entry [{key}].",
+                f"to use it for this scheme, give {key} as the paper.",
             )
         etype, fields, notes = paper_fields(args.paper, args.venue, args.year)
         for it in entries.values():
@@ -171,8 +212,8 @@ def bib_entry(
             }
             if same - {None}:
                 fail(
-                    f"this paper is already [{it.key}] in references.bib; pass that "
-                    "key as PAPER"
+                    f"the paper is already in references.bib, as [{it.key}].",
+                    f"give {it.key} as the paper, to use that entry.",
                 )
         new_entry = BibEntry(etype, key, list(fields.items()))
         # Year order: after the last entry of the same or an earlier year.
@@ -252,15 +293,30 @@ def main() -> None:
         None,
     )
     if heading is None:
-        fail(f"schemes.yml has no '{args.list}:' heading")
+        fail(
+            f"schemes.yml has no '{args.list}:' line, which starts the list.",
+            f"add the line '{args.list}:' to schemes.yml, before its schemes.",
+        )
     at = max(in_list, default=heading)  # append at the end of the list
     yml_lines[at:at] = lines
 
     if new_entry:
         print("references.bib:\n" + format_entry(new_entry) + "\n")
     print("schemes.yml (" + args.list + "):\n" + "\n".join(lines) + "\n")
-    for note in notes:
-        print("note: " + note.replace("KEY", key))
+    if notes:
+        print(
+            wiki.show(
+                [
+                    wiki.message(
+                        "references.bib",
+                        Note(n.error, n.fix.replace("KEY", key)),
+                        warn=True,
+                    )
+                    for n in notes
+                ]
+            )
+            + "\n"
+        )
     if args.dry_run:
         print("Dry run: nothing written.")
         return
@@ -275,4 +331,4 @@ if __name__ == "__main__":
     try:
         main()
     except urllib.error.URLError as e:
-        fail(f"network error ({e}); try again later")
+        fail(f"Crossref or IACR ePrint could not be reached ({e}).", "try again later.")

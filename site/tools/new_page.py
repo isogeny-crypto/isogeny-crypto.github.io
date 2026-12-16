@@ -31,8 +31,8 @@ def page_text(scheme: wiki.Entry, today: str) -> str:
     return text.replace("[@key]", f"[@{scheme['bib']}]", 1)
 
 
-def fail(msg: str) -> NoReturn:
-    sys.exit(f"new_page: {msg}")
+def fail(error: str, fix: str) -> NoReturn:
+    sys.exit(wiki.message("new-page", wiki.Problem(error, fix)))
 
 
 def main() -> None:
@@ -47,25 +47,27 @@ def main() -> None:
     slug = wiki.normalize(args.name)
     match = [e for e in entries if wiki.normalize(e["name"]) == slug]
     if not match:
-        fail(f"'{args.name}' is not in schemes.yml; add it first with: make add-scheme")
+        fail(
+            f"'{args.name}' is not in schemes.yml.",
+            "add it first, with make add-scheme, or check how schemes.yml writes "
+            "the name.",
+        )
     scheme = match[0]
     path = wiki.ROOT / "schemes" / scheme["list"] / f"{slug}.md"
     if path.exists():
-        fail(f"{path.relative_to(wiki.ROOT)} already exists")
+        fail(
+            f"{path.relative_to(wiki.ROOT)} already exists.",
+            "write in that page; to start it again, delete it first.",
+        )
 
     text = page_text(scheme, datetime.date.today().isoformat())
     problems = wiki.parse_frontmatter(text)[2]
     if problems:
         problem = problems[0][1]
-        sys.exit(
-            wiki.message(
-                "new_page",
-                wiki.Problem(
-                    f"the title '{scheme['name']}' can't go into the frontmatter "
-                    f"as it is: {problem.error}",
-                    "write the page's frontmatter by hand: " + problem.fix,
-                ),
-            )
+        fail(
+            f"the title '{scheme['name']}' can't go into the frontmatter as it is: "
+            + problem.error,
+            "write the page's frontmatter by hand: " + problem.fix,
         )
     path.write_text(text, encoding="utf-8")
     rel = path.relative_to(wiki.ROOT).as_posix()

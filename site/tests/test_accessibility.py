@@ -22,9 +22,11 @@ Each page must pass:
   diagram colors each color in a built diagram is black, white, a palette
                  color or a light tint of one (as filters/tikz.lua allows)
 
-Then each check runs on a copy broken on purpose and must fail, which shows it
-can catch the problem. What only a person can check (keyboard use, screen
-readers, zoom, target sizes) is in MAINTAINING.md's manual checklist.
+Each problem is a message saying where (the page's source), the Error and its
+Fix (wiki.message). Then each check runs on a copy broken on purpose and must
+fail with its message, in that form, which shows it can catch the problem.
+What only a person can check (keyboard use, screen readers, zoom, target
+sizes) is in MAINTAINING.md's manual checklist.
 
 Python standard library only. Written from scratch for the wiki.
 """
@@ -40,6 +42,19 @@ SITE = TESTS.parent
 sys.path.insert(0, str(SITE))
 from build import ROOT  # noqa: E402
 from test_colors import TIKZ, hex_rgb, lua_palette  # noqa: E402
+
+sys.path.insert(0, str(SITE / "tools"))
+from wiki import (  # noqa: E402
+    BUILD_FIX,
+    Problem,
+    message,
+    read_messages,
+    see,
+    show,
+    source_of,
+)
+
+TEST = "site/tests/test_accessibility.py"
 
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "docs"
 DISCS = SITE / "filters" / "discs.lua"
@@ -202,98 +217,168 @@ class Page(HTMLParser):
                 item.text += data
 
 
-def check_alt(page: Page) -> list[str]:
-    problems = list(page.svgs)
+def build(error: str) -> Problem:
+    """A problem the page's text can't cause."""
+    return Problem(error, BUILD_FIX)
+
+
+def check_alt(page: Page) -> list[Problem]:
+    problems = [build(s) for s in page.svgs]
     for i, (role, label) in enumerate(page.figures, 1):
         if role != "img" or not (label or "").strip():
             problems.append(
-                f'diagram {i} has no text alternative (role="img" and an aria-label)'
+                Problem(
+                    f"diagram {i} has no text alternative, which describes it to "
+                    "readers who can't see it.",
+                    'give it a fig-alt, as in {.tikz fig-alt="..."}. ' + see("math"),
+                )
             )
         elif re.match(r"\s*TODO\b", label or ""):
-            problems.append(f"diagram {i}'s text alternative is still TODO")
-    problems += ["an <img> has no alt" for alt in page.imgs if alt is None]
+            problems.append(
+                Problem(
+                    f"the text alternative of diagram {i} is still TODO.",
+                    "replace the TODO in its fig-alt with what the diagram shows. "
+                    + see("math"),
+                )
+            )
+    problems += [
+        Problem(
+            "an image has no alt text, which describes it to readers who can't see "
+            "it.",
+            "write what the image shows between its brackets: "
+            "![What it shows](file.png).",
+        )
+        for alt in page.imgs
+        if alt is None
+    ]
     return problems
 
 
-def check_discs(page: Page, labels: set[str]) -> list[str]:
+def check_discs(page: Page, labels: set[str]) -> list[Problem]:
     problems = []
     for i, label in enumerate(page.discs, 1):
         parts = [p.strip() for p in (label or "").split(",") if p.strip()]
         names = [re.sub(r"\s+[\d.]+%$", "", p) for p in parts]
         if not parts or any(n not in labels for n in names):
-            problems.append(f"disc {i} is not labeled with its techniques ({label!r})")
+            problems.append(
+                Problem(
+                    f"disc {i} is not labeled with its techniques ({label!r}).",
+                    "the label comes from the scheme's disc in schemes.yml: check "
+                    "it there. If it is right, a maintainer looks at "
+                    "site/filters/discs.lua.",
+                )
+            )
     return problems
 
 
-def check_headings(page: Page) -> list[str]:
+def check_headings(page: Page) -> list[Problem]:
     h = page.headings
     if not h:
-        return ["the page has no headings"]
+        return [build("the page has no headings.")]
     problems = []
     if h[0][0] != 1:
-        problems.append(f"the first heading is <h{h[0][0]}>, not <h1>")
+        problems.append(build(f"the first heading is <h{h[0][0]}>, not <h1>."))
     if sum(1 for level, _ in h if level == 1) != 1:
-        problems.append("the page does not have exactly one <h1>")
+        problems.append(build("the page does not have exactly one <h1>."))
     for (a, ta), (b, tb) in zip(h, h[1:]):
         if b > a + 1:
-            problems.append(f"<h{b}> {tb!r} follows <h{a}> {ta!r}: a level is skipped")
-    problems += [f"an empty <h{level}>" for level, text in h if not text]
+            problems.append(
+                Problem(
+                    f"the heading {tb!r} skips a level: it comes after {ta!r}, two "
+                    "levels up.",
+                    "use the next level down: ### under a ## heading, #### under a "
+                    "### one.",
+                )
+            )
+    problems += [
+        Problem(
+            f"a level-{level} heading is empty.",
+            "write the heading's text, or delete the heading.",
+        )
+        for level, text in h
+        if not text
+    ]
     return problems
 
 
-def check_landmarks(page: Page, titles: list[str]) -> list[str]:
+def check_landmarks(page: Page, titles: list[str]) -> list[Problem]:
     problems = []
     if not (page.lang or "").strip():
-        problems.append("<html> has no lang")
+        problems.append(build("<html> has no lang."))
     title = " ".join(page.title.split())
     if not title:
-        problems.append("the page has no <title>")
+        problems.append(build("the page has no <title>."))
     elif titles.count(title) > 1:
-        problems.append(f"the title {title!r} is used by another page too")
+        problems.append(
+            Problem(
+                f"the title {title!r} is used by another page too.",
+                "give the page a title of its own, in its frontmatter.",
+            )
+        )
     if len(page.mains) != 1 or not page.mains[0]:
-        problems.append("the page does not have exactly one <main> with an id")
+        problems.append(build("the page does not have exactly one <main> with an id."))
     elif page.skip != f"#{page.mains[0]}":
-        problems.append(f"the skip link points at {page.skip!r}, not #{page.mains[0]}")
+        problems.append(
+            build(f"the skip link points at {page.skip!r}, not #{page.mains[0]}.")
+        )
     labels = [label for _, label in page.landmarks]
     for tag, label in page.landmarks:
         if not (label or "").strip():
-            problems.append(f"a <{tag}> has no aria-label")
+            problems.append(build(f"a <{tag}> has no aria-label."))
     dup = sorted({x for x in labels if x and labels.count(x) > 1})
     if dup:
-        problems.append(f"landmarks share a label: {dup}")
+        problems.append(build(f"landmarks share a label: {', '.join(dup)}."))
     return problems
 
 
-def check_names(page: Page) -> list[str]:
+def check_names(page: Page) -> list[Problem]:
     problems = [
-        f"a link to {href} has no name" for href, name in page.links if not name
+        Problem(
+            f"a link to {href} has no text, so a screen reader can't name it.",
+            "write the link's text between its brackets, as in "
+            "[the paper](https://...).",
+        )
+        for href, name in page.links
+        if not name
     ]
-    problems += ["a button has no name" for name in page.buttons if not name]
+    problems += [build("a button has no name.") for name in page.buttons if not name]
     problems += [
-        "an input has no label" for label in page.inputs if not (label or "").strip()
+        build("an input has no label.")
+        for label in page.inputs
+        if not (label or "").strip()
     ]
     return problems
 
 
-def check_link_text(page: Page) -> list[str]:
+def check_link_text(page: Page) -> list[Problem]:
     return [
-        f"a link to {href} says only {name!r}"
+        Problem(
+            f"a link to {href} says only {name!r}, which doesn't say where it leads.",
+            "write what the link leads to, such as [the attack on SIDH](...).",
+        )
         for href, name in page.links
         if name.lower().strip(" .") in GENERIC_LINK_TEXT
     ]
 
 
-def check_tables(page: Page) -> list[str]:
+def check_tables(page: Page) -> list[Problem]:
     return [
-        f"table {i} has no header cells" for i, n in enumerate(page.tables, 1) if n == 0
+        Problem(
+            f"table {i} has no header row, which says what each column holds.",
+            "give it one: its first row, followed by a line such as |---|---|.",
+        )
+        for i, n in enumerate(page.tables, 1)
+        if n == 0
     ]
 
 
-def check_status(page: Page) -> list[str]:
+def check_status(page: Page) -> list[Problem]:
     return (
         []
         if page.status
-        else ['the search status (id="search-status", role="status") is missing']
+        else [
+            build('the search status (id="search-status", role="status") is missing.')
+        ]
     )
 
 
@@ -324,8 +409,15 @@ def check_diagram_colors(pages: Pages, lua: str) -> list[str]:
             ):
                 if not ok(hex_rgb(h)):
                     problems.append(
-                        f"{name}: a diagram uses {h}, not a palette color or a light "
-                        "tint of one"
+                        message(
+                            source_of(name),
+                            Problem(
+                                f"a diagram uses {h}, not a palette color or a light "
+                                "tint of one.",
+                                "the build checks this first, so a maintainer looks "
+                                "at the check in site/filters/tikz.lua.",
+                            ),
+                        )
                     )
     return problems
 
@@ -359,7 +451,7 @@ def check_pages(pages: Pages, discs: str, lua: str) -> dict[str, list[str]]:
             ("tables", check_tables(page)),
             ("search status", check_status(page)),
         ):
-            results[key] += [f"{name}: {p}" for p in problems]
+            results[key] += [message(source_of(name), p) for p in problems]
     results["diagram colors"] = check_diagram_colors(pages, lua)
     return results
 
@@ -435,7 +527,7 @@ def page_breaks(
             "headings",
             "skipped level",
             lambda p: edit(p, scheme, "</h2>", "</h2><h4>Deep</h4>"),
-            "a level is skipped",
+            "skips a level",
         ),
         (
             "headings",
@@ -447,7 +539,7 @@ def page_breaks(
             "headings",
             "empty",
             lambda p: edit(p, scheme, "</h2>", "</h2><h3></h3>"),
-            "an empty <h3>",
+            "a level-3 heading is empty",
         ),
         (
             "landmarks",
@@ -493,7 +585,7 @@ def page_breaks(
             "names",
             "empty link",
             lambda p: in_main(p, '<a href="#content"></a>'),
-            "has no name",
+            "has no text",
         ),
         (
             "names",
@@ -517,7 +609,7 @@ def page_breaks(
             "tables",
             "no th",
             lambda p: in_main(p, "<table><tr><td>x</td></tr></table>"),
-            "no header cells",
+            "has no header row",
         ),
         (
             "search status",
@@ -540,7 +632,12 @@ def main() -> None:
         for p in OUT.rglob("*.html")
     }
     if not pages:
-        sys.exit(f"test_accessibility: no built site in {OUT}; run `make build` first.")
+        sys.exit(
+            message(
+                "test_accessibility",
+                Problem(f"there is no built site in {OUT}.", "run `make build` first."),
+            )
+        )
     lua, discs = (f.read_text(encoding="utf-8") for f in (TIKZ, DISCS))
     failures = 0
 
@@ -548,8 +645,9 @@ def main() -> None:
         nonlocal failures
         failures += not ok
         print(f"{'ok  ' if ok else 'FAIL'}  {label}")
-        for d in list(details)[:15]:
-            print(f"        {d}")
+        shown = list(details)[:15]
+        if shown:
+            print(show(shown) + "\n")
 
     results = check_pages(pages, discs, lua)
     for key, problems in results.items():
@@ -558,10 +656,26 @@ def main() -> None:
     for key, label, change, expected in page_breaks(pages):
         found = check_pages(change(dict(pages)), discs, lua)[key]
         hit = any(expected in p for p in found)
+        well_formed = all(len(read_messages(p)) == 1 for p in found)
         report(
-            hit,
+            hit and well_formed,
             f"broken: {key}, {label}",
-            [] if hit else [f"expected {expected!r}; found:"] + found[:5],
+            (
+                []
+                if hit and well_formed
+                else [
+                    message(
+                        TEST,
+                        Problem(
+                            f"broken: {key}, {label}: no problem says {expected!r}, as "
+                            "where, Error and Fix.",
+                            "the check no longer catches this problem: look at what "
+                            "changed in the check, or in the pages it reads.",
+                        ),
+                    )
+                ]
+                + found[:5]
+            ),
         )
 
     if failures:
