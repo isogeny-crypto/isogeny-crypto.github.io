@@ -47,5 +47,3 @@ This wiki is maintained by the **isogeny-crypto** organization. Humans intereste
 - **Want to write up a scheme?** Any scheme listed above without a link is waiting for a page. It helps to open an issue first saying which one you plan to write, so no one else starts the same page.
 
 The [contributing guide](https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/CONTRIBUTING.md) walks through every kind of change step by step, from a one-line fix to a new page, in the browser or on your own computer.
-
-<!-- trial -->
