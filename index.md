@@ -17,7 +17,7 @@ To meet the community, readers can join activities such as the [Isogeny Club](ht
 
 This wiki aims to cover all peer-reviewed isogeny-based key establishment schemes (NIKE, PKE, KEM, UPKE, etc.) and digital signature schemes (blind, ring, adaptor, group, etc.). A name without a link has no page yet; a year range such as (2011–2022) gives the year a scheme was published and the year it was broken. 
 
-**Legend:** []{.disc-legend} 
+**Legend:** []{.disc-legend}. 
 
 Each disc shows a scheme's share of each technique.
 
