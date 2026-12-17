@@ -3,10 +3,9 @@ message: >-
   If you reference this wiki in your research or documentation, please cite it
   using the following metadata.
 title: "Isogeny-based Cryptography Wiki"
-type: software
+type: dataset
 authors:
-  - family-names: "Korpal"
-    given-names: "Gaurish"
+  - name: "Isogeny-based Cryptography Wiki contributors"
 repository-code: "https://github.com/isogeny-crypto/isogeny-crypto.github.io"
 url: "https://isogeny-crypto.github.io"
 abstract: >-

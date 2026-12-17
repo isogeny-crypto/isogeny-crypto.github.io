@@ -4,7 +4,7 @@
 
 Source for **[isogeny-crypto.github.io](https://isogeny-crypto.github.io)**. The pages are Markdown; [Pandoc](https://pandoc.org) turns them into a static website, with maths as MathML and TikZ diagrams drawn by TeX as SVG. The rest is a thin layer of our own in [`site/`](site/README.md).
 
-**Adding content:** [CONTRIBUTING.md](CONTRIBUTING.md). **Maintaining:** [MAINTAINING.md](MAINTAINING.md). This file covers the build.
+**Adding content:** [CONTRIBUTING.md](CONTRIBUTING.md), and [STYLE.md](STYLE.md) for what a page contains. **Maintaining:** [MAINTAINING.md](MAINTAINING.md). This file covers the build.
 
 ## Principles
 
@@ -39,13 +39,32 @@ The aim is information that stays available and readable for years with little u
 
 ## Requirements
 
-| Tool | Version | For |
-|---|---|---|
-| [Pandoc](https://pandoc.org/installing.html) | 3.1.11 or later | the pages, citations, maths |
-| [Python](https://www.python.org/downloads/) | 3.12 or later, standard library only | the build, lint and checks |
-| [TeX Live](https://tug.org/texlive/) with dvisvgm | 2022 or later (not MiKTeX) | diagrams: `amsmath`, `amssymb`, `tikz`, `tikz-cd` |
-| [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below |
-| [Git](https://git-scm.com/downloads) | any | the page credits and dates come from the history |
+| Tool | Version | For | On each system |
+|---|---|---|---|
+| [Pandoc](https://pandoc.org/installing.html) | 3.1.11 or later | the pages, citations, maths | [Repology](https://repology.org/project/pandoc/versions) |
+| [Python](https://www.python.org/downloads/) | 3.12 or later, standard library only | the build, lint and checks | [Repology](https://repology.org/project/python/versions) |
+| [TeX Live](https://tug.org/texlive/), with LuaTeX and dvisvgm | 2022 or later (not MiKTeX) | diagrams, drawn by `dvilualatex`: see *What TeX Live must hold* | [Repology](https://repology.org/project/texlive/versions), [dvisvgm](https://repology.org/project/dvisvgm/versions) |
+| [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below | [Repology](https://repology.org/project/make/versions) |
+| [Git](https://git-scm.com/downloads) | any | the page credits and dates come from the history | [Repology](https://repology.org/project/git/versions) |
+
+**What TeX Live must hold.** Package names differ between systems; these files don't. Diagrams need:
+
+- the programs `dvilualatex` (LuaTeX with its LaTeX format) and `dvisvgm`;
+- `article.cls`; `amsmath.sty`; `amssymb.sty` (the AMS fonts); `tikz.sty` and `pgfsys-dvisvgm.def` (PGF); `tikz-cd.sty`; and Computer Modern's fonts in the OT1 encoding (`cmr10.tfm`);
+- dvips's PostScript headers, which dvisvgm reads for TikZ's drawing: `tex.pro`, `texps.pro`, `special.pro` and `color.pro`.
+
+To find which package holds a file, ask your package manager. Fedora's command was tried on Fedora 45 (2026-12-17); the others are each manager's own, untested here:
+
+| System | Which package holds `tikz-cd.sty`? |
+|---|---|
+| Debian, Ubuntu | `apt-file search tikz-cd.sty` (after `sudo apt install apt-file` and `sudo apt-file update`) |
+| Fedora | `dnf provides '*/tikz-cd.sty'` |
+| openSUSE | `zypper search --provides 'tex(tikz-cd.sty)'` |
+| Arch | `pacman -F tikz-cd.sty` (after `sudo pacman -Fy`) |
+
+A search may also find a file of the same name in a package that isn't TeX's (`color.pro` is in `a2ps` too): take the TeX one. Installing all of TeX Live always works, at a few gigabytes.
+
+[Repology](https://repology.org) lists each tool's package name and version in each system's package repositories, so you can see whether yours is new enough. It doesn't cover winget, Windows' package manager (see *Install*).
 
 The reference platform is Debian 13: CI builds with exactly the packages in `DEBIAN_PACKAGES` in the [Makefile](Makefile).
 
@@ -66,7 +85,16 @@ These are the packages in `DEBIAN_PACKAGES`, the ones CI uses. `cat /etc/debian_
 
 **Chromebook:** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, and run the two lines above in its terminal, after checking its version as above. Managed school or work Chromebooks may have it switched off.
 
-**Other systems:** install each tool in *Requirements* from its official page, linked there. Not tested.
+**Other systems:** not tested. Install each tool in *Requirements* with your system's package manager: find the package's name in the manager's own package search below, and check its version against *Requirements* (Repology shows the versions too). Package names differ between systems, and a system may split a tool into several packages; TeX Live in particular needs the packages that hold `amsmath`, `amssymb`, `tikz`, `tikz-cd` and dvisvgm. Where your manager lacks a tool, or has one too old, install it from its official page, linked in *Requirements*. TeX Live, not MiKTeX.
+
+| Package manager | Systems | Its package search |
+|---|---|---|
+| apt | Debian, Ubuntu, ChromeOS, WSL (the Debian lines above) | [packages.debian.org](https://packages.debian.org/), [packages.ubuntu.com](https://packages.ubuntu.com/) |
+| dnf | Fedora | [packages.fedoraproject.org](https://packages.fedoraproject.org/) |
+| zypper | openSUSE | [software.opensuse.org](https://software.opensuse.org/) |
+| pacman | Arch | [archlinux.org/packages](https://archlinux.org/packages/) |
+| brew | macOS | [formulae.brew.sh](https://formulae.brew.sh/); for TeX, [MacTeX](https://tug.org/mactex/) |
+| winget | Windows (native; WSL is the tested route) | `winget search NAME` in a terminal, or Microsoft's list, [winget-pkgs](https://github.com/microsoft/winget-pkgs); winget has no TeX Live package: TeX Live's [Windows installer](https://tug.org/texlive/windows.html) |
 
 ## Quick start
 
@@ -105,7 +133,7 @@ Set any of them on the command line, for example `make PYTHON=py lint` or `make 
 
 | Variable | Default | What it is |
 |---|---|---|
-| `PYTHON`, `PANDOC`, `LATEX`, `DVISVGM`, `GIT` | `python3`, `pandoc`, `latex`, `dvisvgm`, `git` | The tools, for one installed elsewhere or under another name |
+| `PYTHON`, `PANDOC`, `LATEX`, `DVISVGM`, `GIT` | `python3`, `pandoc`, `dvilualatex`, `dvisvgm`, `git` | The tools, for one installed elsewhere or under another name |
 | `OUT` | `docs` | Where the site is built |
 | `PORT` | `8000` | The port of `make preview` |
 | `ARGS` | (empty) | Arguments for a helper or a check |
@@ -161,7 +189,7 @@ GitHub settings: [MAINTAINING.md](MAINTAINING.md#repository-settings).
 
 | Symptom | What to do |
 |---|---|
-| The build says a tool is missing or too old | The message names the tool and where to get it. If it is installed under another name or path, tell make: `make LATEX=/path/to/latex build`. |
+| The build says a tool is missing or too old | The message names the tool and where to get it. If it is installed under another name or path, tell make: `make LATEX=/path/to/dvilualatex build`. |
 | A lint error | The message names the file, the rule, and the section of the guide to read. For `references.bib` layout: `make format`. |
 | A diagram fails | The message names the page, the diagram and the TeX error, with the line it points at. |
 | The link check fails | The message names the page and the link. Usually a heading was renamed. |

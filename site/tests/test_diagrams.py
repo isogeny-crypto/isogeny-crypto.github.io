@@ -13,14 +13,19 @@ attributes, which the filter ignores:
                     in the message, written as where, Error and Fix
                     (wiki.message), and leave nothing in the cache; with
                     `limit="SECONDS"`, within that time.
+  expect="harmless" the block, on its own page, must have no effect outside
+                    its folder (no marker, no canary), whether it builds or
+                    not; if it fails, its message is written as where, Error
+                    and Fix. For what the engine ignores, such as \\write18 in
+                    LuaTeX.
 
 In the source, @CANARY@ becomes the absolute path of a file holding a random
 value, the canary, and @MARKER@ the absolute path of a file that must never
 appear. The canary must appear nowhere: not in the messages, the output or the
 cache.
-`control="read"` also compiles the block with plain LaTeX, without the
-protection, which must succeed: this proves the file is really readable, so
-the test is not passing for some other reason.
+`control="read"` also compiles the block with the same LaTeX but without the
+protection (no sandbox, no --safer), which must succeed: this proves the file
+is really readable, so the test is not passing for some other reason.
 
 Last, a diagram that never finishes must be stopped by the build's time
 limit (PAGE_TIME_LIMIT, set short here), with a message naming the page,
@@ -51,7 +56,7 @@ from wiki import quoted, read_messages, test_failure  # noqa: E402
 TEST = "site/tests/test_diagrams.py"
 
 PANDOC = os.environ.get("PANDOC", "pandoc")
-LATEX = os.environ.get("LATEX", "latex")
+LATEX = os.environ.get("LATEX", "dvilualatex")
 
 BLOCK = re.compile(r"^```\{\.tikz([^\n]*)\}\n(.*?)\n```", re.M | re.S)
 ATTR = re.compile(r'([\w-]+)="([^"]*)"')
@@ -188,7 +193,8 @@ def check_time_limit() -> list[str]:
 
 
 def control(src: str, fill: Callable[[str], str]) -> bool:
-    """Compile with plain LaTeX: shell escape off, but no openin_any setting."""
+    """Compile without the protection: shell escape off, but no sandbox and no
+    --safer."""
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "d.tex").write_text(
             preamble() + fill(src) + "\n\\end{document}\n", encoding="utf-8"
@@ -315,6 +321,35 @@ def check_rejected(
     return problems
 
 
+def check_harmless(
+    name: str,
+    header: str,
+    src: str,
+    fill: Callable[[str], str],
+    canary: str,
+    marker: Path,
+) -> list[str]:
+    """Problems with one diagram that must have no effect outside its folder."""
+    marker.unlink(missing_ok=True)
+    code, messages, html, cached = run_page(
+        name, f"```{{.tikz{header}}}\n{src}\n```", fill
+    )
+    problems = []
+    if marker.exists():
+        problems.append("the file the diagram tried to create exists")
+    if any(canary in t for t in (messages, html, *cached)):
+        problems.append("the canary leaked: the file outside was read")
+    if code and not any(
+        m.where.startswith(f"{name}, diagram 1 (") for m in read_messages(messages)
+    ):
+        problems.append("it failed, but the message is not where, Error and Fix")
+    if problems:
+        problems.append(
+            "messages:\n          " + messages.strip().replace("\n", "\n          ")
+        )
+    return problems
+
+
 def main() -> None:
     check_tools()
     failures = 0
@@ -350,11 +385,11 @@ def main() -> None:
             good = [(h, a, s) for h, a, s in cases if a.get("expect") == "build"]
             bad = [(h, a, s) for h, a, s in cases if a.get("expect") == "reject"]
             for h, a, s in cases:
-                if a.get("expect") not in ("build", "reject"):
+                if a.get("expect") not in ("build", "reject", "harmless"):
                     report(
                         False,
-                        f'{md.name}: block without expect="build" or "reject": '
-                        + h.strip(),
+                        f'{md.name}: block without expect="build", "reject" or '
+                        '"harmless": ' + h.strip(),
                     )
 
             if good:
@@ -375,6 +410,11 @@ def main() -> None:
                 label = f"{md.name}: {a.get('fig-alt', h.strip())}"
                 problems = check_rejected(md.name, h, a, s, fill, canary, marker)
                 report(not problems, label, problems)
+            for h, a, s in cases:
+                if a.get("expect") == "harmless":
+                    label = f"{md.name}: {a.get('fig-alt', h.strip())}"
+                    problems = check_harmless(md.name, h, s, fill, canary, marker)
+                    report(not problems, label, problems)
 
     problems = check_bad_cache()
     report(not problems, "a cache folder that can't be created", problems)

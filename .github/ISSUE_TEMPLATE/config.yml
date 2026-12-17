@@ -2,4 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Contributing guide
     url: https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/CONTRIBUTING.md
-    about: How to write and submit pages, and the content rules.
+    about: How to send a change, on your computer or in the browser.
+  - name: Style guide
+    url: https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/STYLE.md
+    about: What a scheme page contains, and how it is written.

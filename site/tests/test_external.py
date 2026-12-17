@@ -18,7 +18,10 @@ path as a real site might.
   a .invalid name, which never resolves   dead
 
 Then the report must list the dead links with their pages, say the others
-could not be checked, and fail; a site whose links all work must pass.
+could not be checked, and fail; a site whose links all work must pass. The
+links in a guide are found with their file and line, without trailing
+punctuation, leaving out the examples to fill in and the local preview, and
+reported in the same way.
 
 Last, github_issue.py, which opens the monthly job's issue, posts to the same
 server as if it were GitHub's API: the issue must arrive with its title, label,
@@ -39,7 +42,14 @@ from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "tools"))
-from check_external import check, external_links, report  # noqa: E402
+from check_external import (  # noqa: E402
+    SKIP,
+    check,
+    external_links,
+    guide_links,
+    merged,
+    report,
+)
 from wiki import quoted, test_failure  # noqa: E402
 
 TEST = "site/tests/test_external.py"
@@ -198,6 +208,18 @@ def main() -> None:
         )
         found = external_links(site)
         results = check(found, timeout=TIMEOUT, delay=0)
+        guides = Path(tmp) / "guides"
+        guides.mkdir()
+        (guides / "GUIDE.md").write_text(
+            "# Guide\n"
+            f"See [the page]({base}/gone). Or {base}/gone.\n"
+            "`git clone https://github.com/YOUR-USERNAME/x.git`, then "
+            "http://localhost:8000/ and https://eprint.iacr.org/YYYY/NNNN.\n",
+            encoding="utf-8",
+        )
+        # The server is on 127.0.0.1, which the real list skips.
+        skip = tuple(x for x in SKIP if x != "127.0.0.1")
+        in_guides = guide_links(guides, ("*.md",), skip)
     server.shutdown()
 
     for url, want in urls.items():
@@ -224,6 +246,19 @@ def main() -> None:
         ),
         ("#local" not in text, "links inside the site are left out"),
     ]
+    checks.append(
+        (
+            in_guides == {f"{base}/gone": ["GUIDE.md:2", "GUIDE.md:2"]},
+            "a guide's links are found with file and line, examples left out",
+        )
+    )
+    checks.append(
+        (
+            f"GUIDE.md:2:\nError: the link {base}/gone is dead (HTTP 404)."
+            in report(merged(found, in_guides), results)[0],
+            "the report lists a guide's dead link with its file and line",
+        )
+    )
     only_ok = {u: r for u, r in results.items() if r[0] != "dead"}
     checks.append((not report(found, only_ok)[1], "a report with no dead links passes"))
     for ok, label in checks:

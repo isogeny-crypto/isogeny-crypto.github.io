@@ -5,9 +5,9 @@
 #   make lint      check the sources: pages, schemes.yml, references.bib, and
 #                  every file for hidden characters
 #   make check     check the links inside the built site
-#   make test      everything CI checks: lint and its tests, changed bib entries (warnings only),
-#                  authorship, workflows, diagram, maths and color tests, build, links, layout,
-#                  HTML, accessibility
+#   make test      everything CI checks: lint and its tests, the guides' references, changed bib
+#                  entries (warnings only), authorship, workflows, diagram, maths and color
+#                  tests, build, links, layout, HTML, accessibility
 #   make test-lint      test the lint rules for pages and references.bib
 #   make test-text      test the check for hidden characters and code layout
 #   make test-diagrams  test the diagram filter's safety settings, SVG check and colors
@@ -22,6 +22,7 @@
 #   make test-external  test the external link checker on a local server (no internet)
 #   make check-external check the links that leave the wiki (needs the internet; not in make test)
 #   make test-workflows check that the CI workflows install what the pins below say
+#   make test-docs      check that the guides' sections and anchors named anywhere exist
 #   make clean     delete docs/ and the diagram cache
 #
 # For maintainers and CI (not part of make test; the tools are DEBIAN_PACKAGES_CODE):
@@ -44,7 +45,7 @@
 
 PYTHON  = python3
 PANDOC  = pandoc
-LATEX   = latex
+LATEX   = dvilualatex
 DVISVGM = dvisvgm
 GIT     = git
 
@@ -134,7 +135,7 @@ BANDIT_FLAGS = --quiet --recursive --skip B101,B314,B404,B405,B603
 # ignored.
 LUACHECK_FLAGS = --no-color --std lua54 --max-line-length 88 --max-cyclomatic-complexity 15 \
                  --allow-defined-top --ignore 131 \
-                 --read-globals pandoc PANDOC_VERSION PANDOC_STATE FORMAT
+                 --read-globals pandoc PANDOC_VERSION PANDOC_STATE PANDOC_SCRIPT_FILE FORMAT
 # GitHub's workflows start without "---" and use the key `on:`.
 YAMLLINT_FLAGS = --strict -d "{extends: default, rules: {document-start: disable, \
                  truthy: {check-keys: false}, \
@@ -145,7 +146,7 @@ YAMLLINT_FLAGS = --strict -d "{extends: default, rules: {document-start: disable
 # alpha.csl is not ours: its authors' comments are in German.
 CODESPELL_FLAGS = --builtin clear,rare,en-GB_to_en-US --skip site/alpha.csl \
                   --ignore-words-list ue,fo,theses,openin,shiping,analogue
-CODESPELL_FILES = README.md CONTRIBUTING.md MAINTAINING.md SECURITY.md CODE_OF_CONDUCT.md \
+CODESPELL_FILES = README.md CONTRIBUTING.md STYLE.md MAINTAINING.md SECURITY.md CODE_OF_CONDUCT.md \
                   Makefile site .github
 CODESPELL_PAGES = index.md schemes
 # noDescendingSpecificity is skipped: style.css orders its rules by what they
@@ -160,7 +161,7 @@ export PANDOC LATEX DVISVGM GIT MIN_PANDOC MIN_PYTHON MIN_TEXLIVE PAGE_TIME_LIMI
 
 .PHONY: build preview lint check test test-lint test-diagrams test-maths test-colors test-layout test-links test-html \
         test-accessibility check-authorship test-authorship test-external check-external test-workflows \
-        verify-changed clean add-scheme new-page format verify-bib profiles test-text \
+        verify-changed clean add-scheme new-page format verify-bib profiles test-text test-docs \
         lint-code format-code lint-extra
 # Run prerequisites one after another, in the order written (make test).
 .NOTPARALLEL:
@@ -181,7 +182,7 @@ check:
 # Our Python must say how it reads text (PEP 597): a missing encoding fails.
 test: export PYTHONWARNDEFAULTENCODING = 1
 test: export PYTHONWARNINGS = error::EncodingWarning
-test: lint test-lint test-text verify-changed check-authorship test-authorship test-workflows test-diagrams \
+test: lint test-lint test-text test-docs verify-changed check-authorship test-authorship test-workflows test-diagrams \
       test-maths test-colors test-external build check test-links test-layout test-html test-accessibility
 	$(info make test passed. make lint-code checks the code too: maintainers and CI run it.)
 
@@ -228,6 +229,9 @@ test-external:
 
 test-workflows:
 	$(PYTHON) site/tests/test_workflows.py
+
+test-docs:
+	$(PYTHON) site/tests/test_docs.py
 
 clean:
 	$(PYTHON) site/build.py --clean $(OUT)

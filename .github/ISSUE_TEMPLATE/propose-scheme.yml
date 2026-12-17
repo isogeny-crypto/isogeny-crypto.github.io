@@ -7,7 +7,7 @@ body:
       value: |
         Schemes must meet the criteria in CONTRIBUTING.md, *Scope*: peer-reviewed,
         named, new or modified.
-        <https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/CONTRIBUTING.md#2-scope>
+        <https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/CONTRIBUTING.md#scope>
   - type: input
     id: name
     attributes:
@@ -38,7 +38,7 @@ body:
     id: techniques
     attributes:
       label: Techniques (for the colored disc)
-      description: CONTRIBUTING.md §6.7. Tick all that apply.
+      description: CONTRIBUTING.md, *Home-page lists*. Tick all that apply.
       options:
         - label: Torsion points
         - label: Quaternion algebra

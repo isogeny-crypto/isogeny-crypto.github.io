@@ -1,6 +1,6 @@
 # Maintaining
 
-Everything not covered by [README.md](README.md) (build) or [CONTRIBUTING.md](CONTRIBUTING.md) (rules). The wiki's principles are in both: the content's in [CONTRIBUTING.md](CONTRIBUTING.md#principles), the system's in [README.md](README.md#principles).
+Everything not covered by [README.md](README.md) (build), [CONTRIBUTING.md](CONTRIBUTING.md) (how to contribute) or [STYLE.md](STYLE.md) (what a page contains). The wiki's principles are in both: the content's in [CONTRIBUTING.md](CONTRIBUTING.md#principles), the system's in [README.md](README.md#principles).
 
 ## Maintainers
 
@@ -8,7 +8,7 @@ Everything not covered by [README.md](README.md) (build) or [CONTRIBUTING.md](CO
 |---|---|---|
 | [@gkorpal](https://github.com/gkorpal) | Lead | gkorpal@zohomail.in |
 
-To add a maintainer: grant write access, add a row here, and add them to `CITATION.cff` if appropriate.
+To add a maintainer: grant write access, and add a row here. `CITATION.cff` names no individuals (*Citation metadata*).
 
 While there is one maintainer, they may push to `main` directly. From the second maintainer on, every change, maintainers' own included, goes through a pull request from its author's fork, approved by another maintainer (agreed 2026-12-16). *Why:* with several maintainers, direct pushes would go live unreviewed and could clash, and one route for everyone is simpler to document.
 
@@ -54,8 +54,8 @@ Temporary: the route from today's site to opening the wiki to public contributio
 - [x] 9. Switch over
 - [x] 10a. Threat model and code audit
 - [x] 10b. Browser trial
-- [ ] 11a. Local route, written in a fresh local trial
-- [ ] 11b. Documentation
+- [x] 11a. Local route, written in a fresh local trial
+- [x] 11b. Documentation
 - [ ] 13. Launch
 
 ### How each step is worked
@@ -156,7 +156,7 @@ Agreed on 2026-12-14. Change one only by agreement, and record the change here.
   - *Why:* short and standard on Linux, macOS and WSL. The overridable paths let other systems adapt without editing files.
 - **Python:** standard library only.
   - *Why:* nothing to install or break beyond Python.
-- **Diagrams:** LaTeX with shell escape off and `openin_any=p`, then dvisvgm with glyphs drawn as paths (changed in step 2), and an allowlist check of the SVG. Packages: `amsmath`, `amssymb`, `tikz`, `tikz-cd`. Uses the `article` class with the `pgfsys-dvisvgm` driver, because `standalone.cls` is missing. Diagrams are cached in `.tikz-cache/` by hash.
+- **Diagrams:** LaTeX with shell escape off and `openin_any=p` (changed in step 11b: LuaTeX's `dvilualatex` with `--safer` and the wiki's sandbox, `site/filters/tikz-sandbox.lua`, since TeX Live 2026 made `openin_any` a no-op), then dvisvgm with glyphs drawn as paths (changed in step 2), and an allowlist check of the SVG. Packages: `amsmath`, `amssymb`, `tikz`, `tikz-cd`. Uses the `article` class with the `pgfsys-dvisvgm` driver, because `standalone.cls` is missing. Diagrams are cached in `.tikz-cache/` by hash.
   - *Why:* researchers already have TeX, Overleaf previews a TikZ snippet exactly as it will build, and every package and font is available. The two safety settings matter because CI compiles code that contributors wrote.
 - **Maths:** MathML (`pandoc --mathml`), with the TeX Gyre Pagella Math font shipped with the site (Latin Modern Math until step 4). Authors still write `$…$` LaTeX. No MathJax, not even as a fallback (changed in step 3).
   - *Why:* no JavaScript or CDN for readers, and screen readers read MathML natively. The font gives TeX-like output, which Windows otherwise lacks.
@@ -843,7 +843,8 @@ The maintainer, as these audits assume: someone with experience, who knows the p
 - **Last part of 10b, done in its session (2026-12-17):** the maintainer decided that the browser is for small changes, and that `TODO` is a marker, not all or nothing (*Found in the trial, and decided*). CONTRIBUTING.md: the local setup is the main route, *Make a change* became *Fix something or add a Progress entry*, and §6.1 and §6.6 say where `TODO` may stand. Lint and its tests follow (`check_sections` in `site/tools/lint.py`, `site/tests/test_lint.py`). No browser recipe for a new page is written.
 - **Closing 10b (approved 2026-12-17):** README.md's fifth principle asks readers to try NVDA, JAWS, VoiceOver and the manual checklist and report; step 11 is split into 11a (the local route, written in a fresh local trial) and 11b (the rest of the documentation), and step 12 is gone; the favicon stays a task for later. *Edit this page* was checked from the maintainer's second account, `t-padma`, with no fork and no write access (*Review is local*, below); step 1 of *Fix something or add a Progress entry* now says that **Fork this repository** makes the fork and opens the editor. 10b is ticked. The account now has a fork, which step 11a can use.
 - **Step 11a, parts 1 to 3 done** (2026-12-17, not yet committed): decisions approved and recorded (*Decided for step 11a*); README.md's *Install* and CONTRIBUTING.md's *On your computer* written in place of §3 to §5, and corrected step by step in the trial (*Trial log (step 11a)*); `add_scheme.py`'s usage text and the Makefile's header use placeholders. The trial went from a clean `wiki-test` to pull request #2, its first-time approval, a local review, a second push and approval, and the close, unmerged. **Next:** the maintainer reviews the changes, removes `wiki-test`, judges whether *Done when* holds, commits, pushes and ticks 11a; then step 11b.
-- **For step 11b, from the 11a trial:** *Reviewing a PR*: **Approve workflows to run** after each push of a newcomer's, the review screens, *Comment* or *Request changes*, *Allow edits by maintainers*; CONTRIBUTING.md §6 to §8 still say `npm` and `.qmd`, and §6.1 "create a draft"; `new_page.py` points to STYLE.md, "Page structure", which 11b writes; other systems' package managers (Ubuntu 24.04's Pandoc may be too old: to check). For step 13: GitHub's warning that one merged change lifts a contributor's approval, for SECURITY.md.
+- **Step 11b, written** (2026-12-17, not yet committed; *How step 11b was done*). **Next:** the maintainer reviews it, commits (STYLE.md and `site/tests/test_docs.py` are new: `git add` them), pushes and ticks 11b; then step 13.
+- **For step 11b, from the 11a trial** (done in 11b): *Reviewing a PR*: **Approve workflows to run** after each push of a newcomer's, the review screens, *Comment* or *Request changes*, *Allow edits by maintainers*; CONTRIBUTING.md §6 to §8 still say `npm` and `.qmd`, and §6.1 "create a draft"; `new_page.py` points to STYLE.md, "Page structure", which 11b writes; other systems' package managers (Ubuntu 24.04's Pandoc may be too old: to check). For step 13: GitHub's warning that one merged change lifts a contributor's approval, for SECURITY.md.
 - **For the session's own record** (step 11a): while reading the Makefile, the session ran `wsl.exe --version`, a Windows program, which the working rules forbid. It only printed WSL's version (3.0.5) and changed nothing.
 - **Not done in 10b:**
   - Asked of readers, in README.md's fifth principle: NVDA, VoiceOver, JAWS and the rest of the *Accessibility checklist (manual)*.
@@ -1036,6 +1037,47 @@ Record here: the links of the runs, how long the first-time approval took to app
 
 **Done when:** all of it is written, the links are checked, and the maintainer has reviewed it.
 
+**Decided for step 11b** (approved 2026-12-17):
+- **STYLE.md** holds the content rules: *Page structure*, *Writing*, *Math and diagrams*, *Links and citations*, *Progress*, *Page checklist* (from CONTRIBUTING.md §6.1 to §6.4, §6.6 and §8, brought up to date). `site/tests/test_docs.py` (`make test-docs`, in `make test`) checks that every `FILE.md, "Heading"` named in the code, the workflows and the templates exists, and the *Principles* headings of README.md and CONTRIBUTING.md.
+- **Other systems: one line per package manager, with Repology** (option a). README.md's *Requirements* links each tool's [Repology](https://repology.org) page, which gives its package name and version on each system; a table names each package manager, the systems it serves (apt: Debian, Ubuntu, ChromeOS, WSL; dnf: Fedora; zypper: openSUSE; pacman: Arch; winget: Windows; brew: macOS) and its own package search. (Changed 2026-12-17, at the end of 11b: the install lines first written for each manager were dropped, the maintainer doubting they would work. Their names had been looked up in each manager's archive, but a name existing didn't show that the packages chosen hold `tikz-cd` and `amssymb`, or that the commands end up on the PATH; untested lines invite copying one that fails.) Repology doesn't cover winget: Windows readers get `winget search` and Microsoft's own list, github.com/microsoft/winget-pkgs (official only). *Why:* package names and versions stay current at their source, and readers can check that a version is new enough.
+- **Other systems, tried in WSL and on Windows** (the maintainer, 2026-12-17, after the install lines were dropped; it changes *Reference platform*, where maintainers tested only Debian):
+  - **Requirements say what is needed, not only package names:** the programs and the TeX files the build uses (`article.cls`, `amsmath.sty`, `amssymb.sty`, `tikz.sty`, `tikz-cd.sty`, `pgfsys-dvisvgm.def`, and `latex` and `dvisvgm`), and how to find which package holds a file on each system. *Why:* package names differ between systems; what a package holds doesn't, so readers can work out their own.
+  - **Each system's install line is given for the version it was tried on** (such as Fedora 45), and maintainers try them again in each yearly window (*Upgrades*). *Why:* robustness: the wiki shouldn't depend on one distribution. CI still runs only Debian, the reference platform.
+  - **A system that fails is worked on until it passes,** as part of that robustness. A fix in the code, if one is needed, is proposed to the maintainer first.
+  - **Native Windows:** if it fails in our code, the failure is recorded and README.md says that native Windows may be tried at one's own risk, WSL being the route that works; a fix is a task of its own.
+  - **TeX Live on Windows:** README.md says what TeX Live must hold; readers install all of it, or only what is needed.
+  - Order: Fedora 45, openSUSE Tumbleweed, Arch Linux (each a throwaway WSL distribution), then winget on Windows.
+- **CONTRIBUTING.md: unnumbered headings, the local route first:** *Principles*, *Ways to contribute*, *Before you start*, *On your computer*, *In the browser*, *Pull requests and review*, *Authorship and AI*, *Getting help*, *Scope*, *Bibliography*, *Home-page lists*, *Home-page links*, *Don't edit*. *Why:* names survive reordering, and the main route comes first.
+- **Reviews:** *Request changes* when something must be fixed before merging (a wrong statement, a missing source), *Comment* for suggestions. Contributors untick *Allow edits by maintainers*, and maintainers don't push to a contributor's branch. Requested changes are written as plain comments, never as GitHub's suggested changes, and contributors make a suggested change themselves rather than click **Commit suggestion**. *Why:* the contributor is the change's one author (*Authorship and AI*); GitHub makes the author of an applied suggestion a co-author, which fails *Authorship*.
+- **`CITATION.cff`:** the author is the entity "Isogeny-based Cryptography Wiki contributors"; `type: dataset`; `date-released` stays 2026-06-01, the repository's first commit.
+- **The monthly link job also checks the guides and templates** (option b): README.md, CONTRIBUTING.md, STYLE.md, MAINTAINING.md, SECURITY.md, CODE_OF_CONDUCT.md, `site/README.md`, and the `.github` issue forms and pull request template, each dead link with its file and line, in the same issue; tested. The page link policy doesn't apply to them. *Why:* guides link to outside documentation, which moves.
+
+**How step 11b was done** (2026-12-17, not yet committed):
+- **STYLE.md** written from CONTRIBUTING.md §6.1 to §6.4, §6.6 and §8, brought up to date: MathML, not MathJax; links to `/schemes/…/x.md`; the diagram block, its packages and the palette as `tikz.lua` has them (`blue`, `teal`, `brown`, `purple`, `magenta`, tints to 20); a borrowed assumption whose scheme has no page gets `TODO` (there are no drafts); `make` commands; the outside references of *Documentation* (Pandoc's manual, markdownguide.org, learnlatex.org, Detexify, CodeCogs, tikz.dev, quiver, Mathcha).
+- **CONTRIBUTING.md** in the approved order, unnumbered. The two routes keep the trials' text; *Open a pull request*, *Review and merge* and *Commits* form *Pull requests and review*; new: *Before you start* (GitHub's glossary and *Introduction to GitHub*), *Authorship and AI*, *Getting help*; *Bibliography*, *Home-page lists* and *Home-page links* with `make` and `.md`; *Don't edit* names today's generated files and `site/`. Contributors untick *Allow edits by maintainers* and don't click **Commit suggestion**.
+- **README.md:** *Requirements* links each tool's Repology page; *Install* has the table of package managers and their package searches, with no install lines (decision above). The install lines first written were looked up on 2026-12-17, should a later session test them in WSL's Fedora, openSUSE Tumbleweed and Arch distributions: Fedora `pandoc python3 texlive-collection-latex texlive-collection-latexrecommended texlive-collection-pictures texlive-collection-fontsrecommended texlive-dvisvgm`; openSUSE `pandoc-cli python313` and the same TeX Live names; Arch `pandoc-cli python texlive-basic texlive-latex texlive-latexrecommended texlive-pictures texlive-fontsrecommended texlive-binextra`; Homebrew `pandoc python@3.13` and the casks `mactex-no-gui` or `basictex`; winget `JohnMacFarlane.Pandoc Python.Python.3.13 Git.Git GnuWin32.Make`, and no TeX Live package. Known doubts: whether the TeX collections hold `tikz-cd` and `amssymb`, `python3` on macOS, `make` and `python3` on Windows' PATH.
+- **MAINTAINING.md:** *Reviewing a PR*, *Common tasks*, *Citation metadata* rewritten; *Repository settings* and *Known issues* corrected (the first-time approval; local builds credit git names); new *Upgrades*, the yearly window's checklist, which `dependabot.yml` already named.
+- **Home page, *Contributing*** (wording approved by the maintainer, 2026-12-17): the second bullet says pages are written on your own computer; the last paragraph says the browser is for a one-line fix, and links STYLE.md.
+- **Other files:** `CITATION.cff` (the entity author, `type: dataset`); *Propose a scheme* (`#scope`, *Home-page lists* by name); `config.yml` (a link to STYLE.md); `schemes.yml`'s header comment and `tikz.lua`'s message name sections, not numbers; the Makefile (`test-docs`, STYLE.md in `CODESPELL_FILES`).
+- **Checks:** `site/tests/test_docs.py` found, before the rewrite, `dependabot.yml`'s missing "Upgrades" and three old anchors in MAINTAINING.md; it passes now, and each of its five controls fails as it should. The link job (`check_external.py`) reads the guides too (`guide_links`), each link with its file and line; its test has two new cases, seen to fail first. `make check-external`, 2026-12-17: 139 links, 1 dead (STYLE.md on GitHub, live once pushed), 5 refused or timed out for an automated visit, all opened by the maintainer in a browser (2026-12-17): github.com/signup, repology.org's Python page and packages.ubuntu.com open (the last very slowly, and without its styles); the BIRS workshop and the 2011 ePrint archive page open behind Cloudflare's check. None is dead.
+- **For the session's own record:** a retry of those five with a browser's User-Agent was refused by the session's permissions, rightly: the sites refuse automated visits on purpose. The maintainer checks them by hand.
+
+*Trial log (step 11b, other systems):*
+- Fedora 45 (WSL, dnf5 5.4.6.0), `dnf provides "*/FILE"`: `article.cls` and `latex` in `texlive-latex`; `amsmath.sty` in `texlive-amsmath`; `amssymb.sty` in `texlive-amsfonts`; `tikz.sty` and `pgfsys-dvisvgm.def` in `texlive-pgf`; `tikz-cd.sty` in `texlive-tikz-cd`; `dvisvgm` in `texlive-dvisvgm`; `pandoc` in `pandoc-cli` (3.7.0.2), not `pandoc`; `python3` in `python3` (3.15.0); `make` in `make` (4.4.1); `git` in `git-core` (2.56.1). The by-file method works as written.
+- Fedora 45, the smallest set from those answers (`git-core make pandoc-cli python3 texlive-latex texlive-amsmath texlive-amsfonts texlive-pgf texlive-tikz-cd texlive-dvisvgm`: 280 packages with their dependencies, 341 MiB to download, 913 MiB installed, about a minute): Pandoc 3.7.0.2, Python 3.15.0, pdfTeX of TeX Live 2026, dvisvgm 3.6, make 4.4.1, git 2.56.1. `make test` ran up to `test-diagrams`, where 24 cases failed: dvisvgm "PostScript header file tex.pro not found" (and `texps.pro`, `special.pro`, `color.pro`), then "undefined in TeXDict". Found: TikZ's dvisvgm driver writes PostScript specials, which dvisvgm reads with dvips's header files; Debian's `texlive-base` holds them, so the Debian route never showed the need. The list of what TeX Live must hold names them.
+- Fedora 45, with `texlive-dvips` (one package, 2 MiB; `dnf provides` also lists `color.pro` in `a2ps`, an unrelated program, so a file search can find a same-named file outside TeX): 22 of the 24 diagram cases pass. The two that read a file outside the diagram's folder (`files.md`, with `\openin` and with `\input`) fail: the diagram built instead of being rejected, with no `openin_any = p` message, and was cached. The canary check found no leak. Under investigation (a sandbox setting, `SECURITY.md`): whether TeX Live 2026 refuses the file silently, and so the protection holds while the rejection doesn't.
+- The sandbox, measured outside the wiki (a secret file, then `\input` of its absolute path): on Debian 13 (pdfTeX 1.40.26, kpathsea 6.4.0, LaTeX 2024-11-01), `-cnf-line=openin_any=p` refuses it ("not found", exit 1), and refuses a main file given as `../in.tex`. On Fedora 45 (pdfTeX 1.40.29, kpathsea 6.4.2, TeX Live 2026), with the same setting, the file **is read** (exit 0, the secret in the DVI), and `../in.tex` is accepted: the setting seems to have no effect there. The wiki's canary check missed the leak, because dvisvgm draws text as glyph outlines (`--no-fonts`), so a leaked secret is never text in the SVG; only the check that the diagram must be rejected caught it. Debian 13, where CI runs, is not affected. Next: whether the setting works when given as an environment variable.
+- **Cause, from TeX Live 2026's own `texmf.cnf`** (Fedora 45, lines 701 to 715): "as of 2026, openin_any no longer has any effect; the underlying kpse_in_name_ok and related functions always return true. [...] there were obscure ways to inject arbitrary input from the supposedly-forbidden areas, so it gave a false sense of security. Since it apparently has no practical use, seems best to simply declare it a no-op." (thread: https://tug.org/pipermail/tex-live/2025-December/051965.html). Passing it as an environment variable changes nothing (`kpsewhich` reports `p`; the file is read). So the diagram sandbox's read protection, which SECURITY.md relies on, is gone from TeX Live 2026, and by TeX Live's own account was weaker than claimed before. Debian 13 (TeX Live 2024) and so CI are unchanged today; Debian 14 (2027) will very likely ship TeX Live 2026 or later. Decision needed (asked 2026-12-17).
+- **Decided (the maintainer, 2026-12-17): diagrams move to LuaTeX, with a sandbox of our own, now, in this step.** "We don't push issues for future. We face them head on." `dvilualatex` (which writes DVI for dvisvgm, as `latex` does) runs with `--safer` and an init file of ours that lets a diagram read only its own folder and TeX Live's installed files, through LuaTeX's file callbacks, and wraps Lua's own file functions, since a diagram can run Lua (`\directlua`). Test first: attack cases for every way of reading known (`\input`, `\openin`, `\read`, `../` and absolute paths, pdfTeX's file primitives, `\directlua` with `io.open`, `io.lines`, `dofile`, `/proc/self/environ`, a link out of the folder), each checked for a leak in the log, the DVI and the SVG, not only as text; then all diagrams rebuilt and their output diffed. Rejected: staying on pdfTeX (no restriction left from TeX Live 2026; it also reads files with `\pdffiledump` and the like); scanning the source (TeX builds command names at run time); ConTeXt (it has a sandbox, but isn't LaTeX: `amsmath` and Overleaf previews lost). **bubblewrap**, an operating-system sandbox around LaTeX, is noted as a possible further layer (*Toolchain review*), not now: likely refused inside GitHub's container without loosening it, Linux only.
+
+**How the move to LuaTeX was done** (step 11b, 2026-12-17, not yet committed):
+- **Probes first** (Debian 13, LuaTeX 1.18.0): `--safer` removes `debug`, `io.popen` and reading with `io.open`, but `io.lines` still read the secret and `dofile` read it too, so the sandbox must wrap Lua's own functions. With `--lua=FILE`, LuaTeX ignored TeX Live's configuration ("system commands enabled" despite `-no-shell-escape`) and lost the file callback while loading, so the sandbox is loaded instead by the diagram's first line, `\directlua{dofile("tikz-sandbox.lua")}`, before LaTeX's preamble and the contributor's TikZ, through LaTeX's own `luatexbase`. A traced tikz-cd diagram read 103 files, all from its folder and TeX Live's trees, and none through Lua. LuaTeX's `io.open` already obeys `openout_any = p` for writing. Without `luaotfload` (Debian's packages don't install it), LuaLaTeX falls back from Computer Modern to Latin Modern for text (`lmr10` in place of `cmr10`), hence the pinned font.
+- **`site/filters/tikz-sandbox.lua`** (new, written from scratch): reading only from the diagram's folder and `$TEXMF`, writing only in the folder, from TeX (`find_read_file`) and from Lua (`io.open`, `io.lines`, `loadfile`, `dofile`, `load` as text only, `require`, `lfs`); no environment (`os.getenv`, `os.env`, kpathsea's variables but `TEXMF…`), no commands, links or folders, and a lock on the callback (`luatexbase` and `callback.register`). Each refusal is a TeX error with its own message.
+- **`tikz.lua`:** `dvilualatex` with `--safer`, the sandbox copied into the diagram's folder, the text font pinned, the sandbox in the cache key; a Lua error in a diagram is now quoted (LuaTeX reports it only as "==> Fatal error occurred"). `build.py`, the Makefile (`LATEX = dvilualatex`; luacheck knows `PANDOC_SCRIPT_FILE`) and the test follow.
+- **Tests** (`site/tests/diagrams/files.md`, `shell-escape.md`): 21 attack cases, each refused with its own message, and controls proving that the files are readable without the protection; `\write18`, which LuaTeX doesn't run, checked as `expect="harmless"` (nothing ran). All diagram tests, `make test` and `make lint-code` pass on Debian 13.
+- **Output:** the site rebuilt from an empty cache in 9.3 s; all 122 diagrams identical to pdfTeX's, glyph numbering aside.
+- **Documentation:** SECURITY.md (*A diagram's TikZ*), README.md (*Requirements*, *What TeX Live must hold*, the variables), `site/README.md`, *Toolchain review* and the *Diagrams* decision.
+
 *Brief for step 11.* The audience is an isogeny researcher with no experience of GitHub or of building websites.
 
 Problems found in the current text, to fix:
@@ -1141,6 +1183,19 @@ The checks in `make test` find only part of accessibility problems (target: WCAG
 5. **Color blindness:** Edge's DevTools → Rendering → *Emulate vision deficiencies*, each kind: the discs and the diagrams' colors stay distinct.
 6. **Target sizes:** links in lists, the switch and the menu button are at least 24 × 24 px, or spaced so (WCAG 2.5.8).
 
+## Upgrades
+
+Once a year, in December, on a branch, with a diff of the built site before and after (`make build OUT=before` on `main`, then on the branch, and `diff -r before docs`). Dependabot opens security updates of the actions at any time (`.github/dependabot.yml`); everything else waits for this window. Record what changed in the commit messages.
+
+1. **Debian:** move `DEBIAN_IMAGE` in the Makefile to the current `debian:13` digest (Docker Hub), and the copies in `.github/workflows/` with it (`make test-workflows` checks them). When a new Debian stable is out (every two years; next in 2027), move to it, check each tool against *Requirements* in README.md, and fix what the newer linters flag.
+2. **The actions:** move each pinned SHA in the workflows to the action's latest release, keeping Dependabot's version comment.
+3. **`make lint-extra`'s tools:** update Biome, actionlint and zizmor to their latest releases, record each version and SHA-256 in the Makefile (`LINT_EXTRA`), run `make lint-extra`, and fix its findings.
+4. **The font:** if Debian's `fonts-texgyre-math` has a new version, copy it into `site/fonts/` and update `PAGELLA_MATH_VERSION`.
+5. **The workarounds** in *Known issues*: run `make test-maths` with the new Pandoc (a control that fails says a fix is no longer needed), try dvisvgm's whole `--optimize`, and check search by hand.
+6. **Run** `make test`, `make lint-code` and `make lint-extra`, and look through the diff of the built site.
+7. **By hand:** the *Accessibility checklist (manual)*, then the *Toolchain review*, and *Repository settings* against GitHub's settings.
+8. **The archive:** submit a Software Heritage save request for the repository (https://archive.softwareheritage.org/save/).
+
 ## Toolchain review
 
 Each December's upgrade window also asks whether a better tool has arrived. The tools below were chosen as the most stable route to the wiki's goal, information that stays available and readable for years with little upkeep (README.md, *Principles*). They are not fixed. The aim is to keep up with the technology and with accessibility, without sitting on the bleeding edge: once a better tool meets the criteria here, the wiki moves to it.
@@ -1150,11 +1205,11 @@ Each December's upgrade window also asks whether a better tool has arrived. The 
 | Need | Tool | Why nothing smaller |
 |---|---|---|
 | Markdown, citations, TeX maths → HTML with MathML | Pandoc | Other site generators (Hugo, Zola, Jekyll) need separate tools for maths and diagrams, so they add tools rather than remove them. |
-| TikZ diagrams → SVG | TeX Live (`latex`) and dvisvgm | TikZ is a TeX program: anything that draws TikZ runs TeX. |
+| TikZ diagrams → SVG | TeX Live (LuaTeX's `dvilualatex`) and dvisvgm | TikZ is a TeX program: anything that draws TikZ runs TeX. |
 | Checks, the search index, bibliography tools | Python, standard library only | Lua inside Pandoc has no HTML parser, web requests or web server. |
 | Commands; page credits | GNU make; Git | |
 
-**TeX engines.** Diagrams use plain `latex` (pdfTeX, writing DVI), as Overleaf does by default. XeTeX and LuaTeX add Unicode text and system fonts, which diagram labels don't need; if they ever do, `dvilualatex` also writes DVI for dvisvgm, a one-line change in `tikz.lua`. ConTeXt is a different macro system from LaTeX, which contributors don't use.
+**TeX engines.** Diagrams use `dvilualatex` (LuaTeX, writing DVI for dvisvgm) since 2026-12, for one reason: LuaTeX lets the wiki decide which files a diagram may read, through its file callbacks and by wrapping Lua's own file functions (`site/filters/tikz-sandbox.lua`). pdfTeX and XeTeX can't: their only restriction, `openin_any`, became a no-op in TeX Live 2026, and pdfTeX also reads any file with `\pdffiledump` and the like. The text font is pinned to Computer Modern (OT1, `cmr`), so diagrams look as they did under pdfTeX: all 122 diagrams on the site were identical, glyph numbering aside. ConTeXt is a different macro system from LaTeX, which contributors don't use; it has a sandbox of its own, but no `amsmath`.
 
 **Workarounds,** each with a test that fails once the tool no longer needs it (*Known issues*): the maths rewrites in `site/filters/maths.lua`, `site/filters/biblinks.lua`, and the dvisvgm optimizer setting in `site/filters/tikz.lua`.
 
@@ -1167,6 +1222,8 @@ Each December's upgrade window also asks whether a better tool has arrived. The 
 - **MyST** (Jupyter Book 2): Markdown with LaTeX maths and citations, as here, but it runs on Node.
 - **Diagrams without TeX:** Mermaid (no commutative diagrams; Node), Graphviz (labels can't be real maths), Penrose (a research project; Node), drawing programs such as Inkscape or draw.io (not text, so a change can't be reviewed or checked), JavaScript libraries (pages must work without JavaScript).
 - **Nix:** exact versions on every system, but a stable nixpkgs release is supported for about 7 months, against 3 to 5 years for Debian stable, and contributors and maintainers would have to learn its language. At most, it could later be one more untested install route. The build depends on the versions in README.md's requirements, not on Debian: any system that supplies them can build the wiki.
+
+**A further layer, not used:** bubblewrap (Debian package `bubblewrap`) could run LaTeX in a view of the file system holding only its folder and TeX Live, with no network, whatever TeX does (noted 2026-12-17, when diagrams moved to LuaTeX's sandbox). Its cost is a few milliseconds a diagram; against it, it is Linux only, and Docker's default rules and Ubuntu 24.04's restrictions on user namespaces would most likely refuse it inside CI's container unless the container were loosened. Worth trying for maintainers' own computers, where a reviewer builds others' pull requests.
 
 **Changing a tool.** A new tool is adopted only if it removes more than it adds (tools, code of our own, or what contributors must learn), keeps or improves accessibility, and is tried in a maintainer's fork with a diff of the output, as in any upgrade.
 
@@ -1190,7 +1247,7 @@ These live in GitHub's settings, not in the repo. Re-check them after any transf
 |---|---|
 | Pages → Source | GitHub Actions |
 | Actions → General → Actions permissions | Allow isogeny-crypto, and select non-isogeny-crypto, actions: only *Allow actions created by GitHub* ticked, nothing listed. *Require actions to be pinned to a full-length commit SHA* on (the actions' own inner calls are pinned too: `upload-pages-artifact` calls `upload-artifact` by SHA, checked 2026-12-16) |
-| Actions → General → Fork pull request workflows | Require approval for first-time contributors |
+| Actions → General → Fork pull request workflows | Require approval for first-time contributors: until a contributor has had a commit or pull request merged, each of their pushes waits for a maintainer (*Reviewing a PR*, step 1) |
 | Actions → General → Workflow permissions | Read repository contents and packages; *Allow GitHub Actions to create and approve pull requests* off. Each job asks for what it needs in its workflow. |
 | Actions → General → Retention | 90 days (the organization's maximum) |
 | General → Features | Wikis, Projects and Discussions off: the wiki is the site, and questions go in issues |
@@ -1222,13 +1279,21 @@ Rules for the code in `site/`, the Makefile and the workflows. Checked by `make 
 
 ## Reviewing a PR
 
-1. CI is green, and the lint shows no warnings for the changed files. Read the log of the advisory *Check changed bibliography entries* step: any `diff` there needs fixing.
-2. Scope: one scheme or fix, touching only the page, `references.bib`, and `schemes.yml`.
-3. Accuracy: against the paper, spot-check the parameters, one step per algorithm, and each assumption (including new or borrowed). Ask for section references where you can't verify something.
-4. Style: [CONTRIBUTING.md §6](CONTRIBUTING.md#6-rules).
-5. `schemes.yml` line: list, name and disc follow [§6.7](CONTRIBUTING.md#67-home-page-lists), and the bib `year` is right. You decide disputed discs.
-6. Build the pull request on your computer: `git fetch origin pull/N/head:pr-N`, `git switch pr-N`, `make preview`, then open `http://localhost:8000/`. Check each changed page in light and dark mode, and that each diagram matches the paper. Afterwards, `git switch main` and `git branch -D pr-N`.
-7. **Squash and merge** with an imperative title.
+1. **A newcomer's checks wait for you.** Until a contributor has had a commit or pull request merged here, each push of theirs shows, in the pull request's merge box, *N workflows awaiting approval* ("This workflow requires approval from a maintainer."). Look at what changed (**Files changed**), then click **Approve workflows to run**: one click, and the checks are queued. This comes again after every push until their first merge; after it, never again for them (GitHub's warning: one harmless merged change is enough, so read every change as carefully as the first).
+2. **The checks:** *Build* and *Authorship* pass. On the *Build* run's Summary page, *What to fix* is empty, and each line under *Warnings* for the changed files is dealt with, any `diff` that `verify-bib` shows for a changed `references.bib` entry included.
+3. **Scope:** one scheme or one fix, touching only the page, `references.bib` and `schemes.yml`.
+4. **Accuracy:** against the paper, spot-check the parameters, one step per algorithm, and each assumption (new or borrowed). Ask for section references where you can't verify something.
+5. **Style:** [STYLE.md](STYLE.md), and its *Page checklist*.
+6. **The `schemes.yml` line:** list, name and disc as in [CONTRIBUTING.md](CONTRIBUTING.md#home-page-lists), *Home-page lists*, and the entry's `year` right. You decide disputed discs.
+7. **Build it on your computer:** `git fetch origin pull/N/head:pr-N`, `git switch pr-N`, `make preview`, then open `http://localhost:8000/`. Check each changed page in light and dark mode, and that each diagram matches the paper. Afterwards, `git switch main` and `git branch -D pr-N`.
+8. **Your review:** on **Files changed**, the **+** beside a line comments on it; **Submit review** (top right) sends them all, with a choice in *Finish your review* (scroll the box to see all three):
+   - **Request changes** when something must be fixed before merging: a wrong statement, a missing source. Once `main` requires an approval, the pull request can't be merged until you approve it, or someone with write access dismisses your review.
+   - **Comment** for suggestions the contributor may take or leave.
+   - **Approve** when it is ready.
+
+   Write a requested change as a plain comment, **never as a suggested change**: GitHub makes the author of an applied suggestion a co-author of the commit, and *Authorship* fails. Don't push to a contributor's branch, even if they left *Allow edits by maintainers* ticked: the change stays theirs alone (CONTRIBUTING.md, *Authorship and AI*). Ask them instead.
+9. **Squash and merge,** with a title that says what the change does, as a command. The commit message GitHub proposes is the pull request's title and description (*Repository settings*); check that it holds no `Co-authored-by:` line before confirming.
+10. **Not taking it:** close it with a comment saying why (**Close pull request**, beside **Comment**). A pull request with unverified statements is closed with the reason; repeats go to the Code of Conduct's enforcement ladder.
 
 ## Common tasks
 
@@ -1237,29 +1302,30 @@ Rules for the code in `site/`, the Makefile and the workflows. Checked by `make 
 2. Add the attack to *Progress*, with a link to its ePrint.
 3. Add the attack to the *Progress* of dependent schemes too.
 
-**Proceedings came out.** For entries added before their proceedings (no `doi`), run `npm run verify-bib -- --fix`: it adds the DOI and pages, and applies Crossref's capitalization.
+**Proceedings came out.** For entries added before their proceedings (no `doi`), run `make verify-bib ARGS='--fix KEY'`: it adds the DOI and pages, and applies Crossref's capitalization.
 
-**Rename a page.** The filename follows the scheme's `name` in `schemes.yml`, and the home-page link follows the filename. Update both, and the cross-links (`grep -rn old.qmd schemes`); lint and the link check catch any you miss. GitHub Pages has no redirects. For a widely shared URL, add Quarto `aliases:` to the page.
+**Rename a page.** The filename follows the scheme's `name` in `schemes.yml`, and the home-page link follows the filename. Update both, and the links to it (`grep -rn old.md index.md schemes`); lint and the link check catch any you miss. GitHub Pages has no redirects, so the old address stops working: avoid renaming a page whose address is widely shared.
 
 **Add a category.** Agree on it in an issue first (it changes the scope). Then add:
-- `schemes/<cat>/` and `templates/<cat>.qmd`
-- a sidebar section in `_quarto.yml`
-- a `<cat>:` list in `schemes.yml`
-- a `### <Cat>` heading and `::: {.scheme-list list="<cat>"}` placeholder in `index.qmd`
-- an entry in `LISTS` in `scripts/wiki.py`
-- updates to CONTRIBUTING.md §2, §5 and §6.7, and to the issue form dropdowns
+- `schemes/<cat>/`, and its page template `site/templates/<cat>.md`;
+- a `<cat>:` list in `schemes.yml`, and `"<cat>"` in `LISTS` in `site/tools/wiki.py`;
+- its sidebar title in `SECTIONS` in `site/build.py`;
+- a `### <Cat>` heading and a `::: {.scheme-list list="<cat>"}` block in `index.md`;
+- the category in CONTRIBUTING.md's *Scope* and *Home-page lists*, and in the *List* dropdown of *Propose a scheme* (`.github/ISSUE_TEMPLATE/propose-scheme.yml`).
 
-**Promote a lint warning to an error.** Remove `warn=True` from the check in `scripts/lint.py` once the existing pages comply.
+**Add a technique** (a color of the discs): `TECHNIQUES` in `site/filters/discs.lua` is the one list, and says what else it needs; `make test-colors` checks them all.
+
+**Promote a lint warning to an error.** Remove `warn=True` from the check in `site/tools/lint.py` once the existing pages comply.
 
 ## Content to check
 
-Page subtitles must be the name's expansion as the paper writes it ([CONTRIBUTING.md §6.1](CONTRIBUTING.md#61-page-structure)). These were not verifiable from the abstracts; check each against its paper:
+Page subtitles must be the name's expansion as the paper writes it ([STYLE.md](STYLE.md#page-structure), *Page structure*). These were not verifiable from the abstracts; check each against its paper:
 
 - CSI-FiSh, CSIDH, CSIDH UPKE, BIN-UE, HealSIDH, $k$-SIDH, M-SIDH, MD-SIDH, OSIDH, PIKE, POKÉ, pSIDH, SIDH, SiGamal, TOGA-UE
 
 ## Citation metadata
 
-`CITATION.cff` lists only the founder. Decide on a policy before launch (e.g. maintainers only, or maintainers plus anyone who wrote a complete page). Every contributor is already credited on each page. Update `date-released` for each citable snapshot.
+`CITATION.cff` names one author, the entity "Isogeny-based Cryptography Wiki contributors" (decided 2026-12-14): the wiki is cited, not individuals, and each page already credits its contributors. Its `type` is `dataset`, and `date-released` is the repository's first commit, 2026-06-01. GitHub's *Cite this repository* button reads it. Keep its `abstract` the same as the home page's subtitle.
 
 ## License
 
@@ -1275,6 +1341,6 @@ CC BY 4.0 covers everything. Contributions come in under the same license. Diagr
 | dvisvgm drops colors | dvisvgm 3.4.4's `collapse-groups` optimizer, with `--no-fonts`, loses the color of text colored inside maths. `tikz.lua` leaves that module out; `site/tests/diagrams/good.md` fails if a color is lost. In each yearly window, try `--optimize` whole with the new dvisvgm. |
 | The palette assumes how browsers apply the dark-mode filter | Each dark palette value is computed from `invert(0.9) hue-rotate(180deg)` in sRGB, as browsers apply CSS filter functions. If diagrams and the site's colors ever look different in dark mode, check this first. |
 | Search matches words literally | A section matches when it contains every word typed, as typed (README.md, *How a build works*): no tolerance for typos and no word forms, so "isogenies" doesn't find "isogeny"; formulas are indexed as their bare symbols. The index grows by about 6 KB a page (169 KB for 27 pages in 2026), downloaded once and compressed by the host, which is fine up to a few hundred pages. The browser half (`site/js/site.js`) has no automated test, since that would need a JavaScript runtime. Check it by hand after changing it, and in each yearly window: a search finds a page and a section, Enter opens the first result, Escape clears the box, the result count is read out, and with the browser offline (DevTools → Network → Offline, then a first search after reloading) the box says "Search is unavailable". |
-| Contributor credits need the GitHub API | Fetched in CI only (it has a token); local builds show a placeholder. Renamed pages cost one extra call per old path. |
+| Contributor credits need the GitHub API | Usernames are looked up in CI only (`make profiles`, with its token); local builds credit git names instead. Renamed pages cost one extra call per old path. |
 
 Personal tooling (AI prompts, downloaded papers) belongs in the gitignored `papers/` directory.

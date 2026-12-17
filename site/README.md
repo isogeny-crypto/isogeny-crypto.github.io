@@ -11,7 +11,7 @@ the Makefile at the repository root (`make build`, `make preview`, ...).
 | `404.md` | The page GitHub Pages serves at any missing address; its links start from the site root, `/` |
 | `external-links.txt` | Where pages may link outside the wiki: the allowed sites, and each exception with its reason |
 | `css/`, `js/` | The stylesheet, and the script for the theme switch, the menu and search; copied to the site as they are |
-| `filters/` | Pandoc Lua filters: brackets in maths (`maths.lua`), scheme lists and broken banners (`schemes.lua`), diagrams (`tikz.lua`), discs, links, references, and `layout.lua` (numbered headings on scheme pages, scroll boxes for wide maths and tables); `biblinks.lua` runs after citeproc and links each reference's title to its `url` |
+| `filters/` | Pandoc Lua filters: brackets in maths (`maths.lua`), scheme lists and broken banners (`schemes.lua`), diagrams (`tikz.lua`, with `tikz-sandbox.lua`, which LuaTeX runs, not Pandoc), discs, links, references, and `layout.lua` (numbered headings on scheme pages, scroll boxes for wide maths and tables); `biblinks.lua` runs after citeproc and links each reference's title to its `url` |
 | `fonts/` | Fonts shipped with the site, each with its license and source: TeX Gyre Pagella Math for the maths |
 | `alpha.csl` | Citation style: labels like [Cas18]. Not ours: the Zotero Style Repository's DIN 1505-2 alphanumeric style, under CC BY-SA 3.0; its authors and license are in the file |
 | `templates/` | Starting points for new scheme pages, one per list (`make new-page`): each section starts as a TODO line saying what to write |
@@ -22,8 +22,10 @@ The output goes to `docs/` (not committed). Diagrams are cached by hash in
 `.tikz-cache/` at the repository root.
 
 Diagrams are code written by contributors, so `filters/tikz.lua` compiles them
-with safety settings and checks the SVG before it goes into a page; its
-header says what is allowed. The build needs TeX Live: MiKTeX is not supported.
+with LuaTeX's `dvilualatex`, in a sandbox (`filters/tikz-sandbox.lua`) that
+lets a diagram read only its own folder and TeX Live's files, and checks the
+SVG before it goes into a page; the two files' headers say what is allowed.
+The build needs TeX Live: MiKTeX is not supported.
 
 Colors come from one palette of five, `blue`, `teal`, `brown`, `purple` and
 `magenta`, chosen so that every pair is told apart with any color vision and

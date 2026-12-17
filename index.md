@@ -44,6 +44,6 @@ Each disc shows a scheme's share of each technique.
 This wiki is maintained by the **isogeny-crypto** organization. Humans interested in isogeny-based cryptography are welcome to contribute, with or without AI assistance; a free GitHub account is all it takes to start. Each contributor checks their work and takes responsibility for it.
 
 - **Spotted an error?** Use the *Report an issue* link on any page, or fix it yourself with *Edit this page*. Both links are in the right-hand column, or at the end of the page on a narrow screen.
-- **Want to write up a scheme?** Any scheme listed above without a link is waiting for a page. It helps to open an issue first saying which one you plan to write, so no one else starts the same page.
+- **Want to write up a scheme?** Any scheme listed above without a link is waiting for a page. Pages are written on your own computer, where a preview takes seconds. It helps to open an issue first saying which one you plan to write, so no one else starts the same page.
 
-The [contributing guide](https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/CONTRIBUTING.md) walks through every kind of change step by step, from a one-line fix to a new page, in the browser or on your own computer.
+The [contributing guide](https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/CONTRIBUTING.md) walks through every kind of change step by step, from a one-line fix in the browser to a new page on your own computer, and the [style guide](https://github.com/isogeny-crypto/isogeny-crypto.github.io/blob/main/STYLE.md) says what a page contains.

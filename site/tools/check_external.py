@@ -1,10 +1,13 @@
-"""Check the links that leave the wiki, in the built site (docs/, or the folder given).
+"""Check the links that leave the wiki: in the built site (docs/, or the folder
+given), and in the guides and GitHub templates (GUIDES).
 
   make check-external        (after make build; not part of make test)
   python3 site/tools/check_external.py docs --report links.md
 
-Links rot: the home page and the bibliography link to many outside sites.
-This visits each distinct http(s) link once (a HEAD request, then GET if HEAD
+Links rot: the home page and the bibliography link to many outside sites, and
+the guides to outside documentation, which moves. In the guides, a link is any
+http(s) address in the text, except examples to fill in (SKIP). This visits
+each distinct http(s) link once (a HEAD request, then GET if HEAD
 gets an error, since some sites answer HEAD wrongly), following redirects,
 and sorts the answers:
 
@@ -15,7 +18,8 @@ and sorts the answers:
                   automated visits, so these are listed for a person to try,
                   and the check does not fail on them.
 
-It prints a Markdown report, each link with the pages it is on, which CI's
+It prints a Markdown report, each link with where it is (a page's source, or a
+guide's file and line), which CI's
 monthly job (.github/workflows/links.yml) opens as one issue. Requests to one
 site go one at a time, a second apart; several sites are visited at once. The
 User-Agent names no person. It needs the network, so `make test` doesn't run it.
@@ -24,6 +28,7 @@ Python standard library only. Written from scratch for the wiki.
 """
 
 import argparse
+import re
 import socket
 import sys
 import time
@@ -41,6 +46,25 @@ Result = tuple[str, str]
 USER_AGENT = "Mozilla/5.0 (compatible; wiki-link-check)"
 DEAD_STATUS = {404, 410}
 
+# The guides and templates whose links are checked, as globs from the root.
+GUIDES = (
+    "README.md",
+    "CONTRIBUTING.md",
+    "STYLE.md",
+    "MAINTAINING.md",
+    "SECURITY.md",
+    "CODE_OF_CONDUCT.md",
+    "site/README.md",
+    ".github/pull_request_template.md",
+    ".github/ISSUE_TEMPLATE/*.yml",
+)
+# An address ends at a space, a bracket, a quote or a backtick (one character
+# class, so linear time); then trailing punctuation is dropped.
+URL = re.compile(r"https?://[^\s<>()\[\]{}\"'`|\\]+")
+TRAILING = ".,;:!?*_"
+# Examples for the reader to fill in, and the local preview.
+SKIP = ("YOUR-", "YYYY", "NNNN", "localhost", "127.0.0.1")
+
 
 class Links(HTMLParser):
     def __init__(self) -> None:
@@ -54,14 +78,41 @@ class Links(HTMLParser):
 
 
 def external_links(site: Path) -> dict[str, list[str]]:
-    """{url: [pages it is on]}."""
+    """{url: [the source of each page it is on]}."""
+    from wiki import source_of
+
     found: defaultdict[str, list[str]] = defaultdict(list)
     for page in sorted(Path(site).rglob("*.html")):
         parser = Links()
         parser.feed(page.read_text(encoding="utf-8"))
         rel = page.relative_to(site).as_posix()
         for url in dict.fromkeys(parser.links):
-            found[url].append(rel)
+            found[url].append(source_of(rel))
+    return dict(found)
+
+
+def guide_links(
+    root: Path, globs: tuple[str, ...] = GUIDES, skip: tuple[str, ...] = SKIP
+) -> dict[str, list[str]]:
+    """{url: ["file:line", ...]} for the http(s) addresses in the guides."""
+    found: defaultdict[str, list[str]] = defaultdict(list)
+    files = sorted({f for g in globs for f in root.glob(g) if f.is_file()})
+    for f in files:
+        rel = f.relative_to(root).as_posix()
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for m in URL.finditer(line):
+                url = urldefrag(m.group().rstrip(TRAILING))[0]
+                if not any(s in url for s in skip):
+                    found[url].append(f"{rel}:{n}")
+    return dict(found)
+
+
+def merged(*parts: dict[str, list[str]]) -> dict[str, list[str]]:
+    """The union of several {url: [where]} maps."""
+    found: defaultdict[str, list[str]] = defaultdict(list)
+    for part in parts:
+        for url, where in part.items():
+            found[url] += where
     return dict(found)
 
 
@@ -128,9 +179,9 @@ def check(
 
 
 def report(links: dict[str, list[str]], results: dict[str, Result]) -> tuple[str, bool]:
-    """The report (the link job's issue): each link as a message on each page
+    """The report (the link job's issue): each link as a message on each place
     that has it, dead ones as errors, those not checked as warnings."""
-    from wiki import Problem, message, show, source_of
+    from wiki import Problem, message, show
 
     dead = sorted(u for u, (v, _) in results.items() if v == "dead")
     unchecked = sorted(u for u, (v, _) in results.items() if v == "unchecked")
@@ -161,7 +212,7 @@ def report(links: dict[str, list[str]], results: dict[str, Result]) -> tuple[str
                     "Archive), and change the link.",
                 )
             )
-            found += [message(source_of(page), problem, warn) for page in links[u]]
+            found += [message(where, problem, warn) for where in links[u]]
         lines += [f"## {title}", "", "```text", show(found), "```", ""]
     return "\n".join(lines), bool(dead)
 
@@ -184,7 +235,7 @@ def main() -> None:
                 ),
             )
         )
-    links = external_links(Path(args.site))
+    links = merged(external_links(Path(args.site)), guide_links(ROOT))
     text, failed = report(links, check(links))
     print(text)
     if args.report:

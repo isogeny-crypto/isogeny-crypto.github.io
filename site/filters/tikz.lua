@@ -2,9 +2,12 @@
 --
 -- A diagram is code written by a contributor, and its output goes into a
 -- published page, so:
---   * LaTeX runs in its own temporary folder with shell escape off, and may
---     read and write files only there (openin_any=p, openout_any=p). A diagram
---     that tries to run a command (\write18) is rejected.
+--   * LaTeX is LuaTeX's dvilualatex, run in its own temporary folder with
+--     shell escape off and --safer. The diagram's first line loads
+--     tikz-sandbox.lua, which lets it read only that folder and TeX Live's
+--     files, and write only in the folder (with openout_any=p), from TeX or
+--     from Lua, and not read the environment. A diagram that tries to run a
+--     command (\write18) is rejected.
 --   * dvisvgm draws glyphs as paths (--no-fonts), so the SVG needs no CSS.
 --   * An SVG over MAX_SVG bytes is rejected before it is read further.
 --   * The SVG may use only the elements, attributes and values in ALLOWED
@@ -20,12 +23,13 @@
 -- SVGs are cached in TIKZ_CACHE, named by a hash of the source and the
 -- settings, exactly as dvisvgm wrote them.
 --
--- Written from scratch for the wiki. Requires TeX Live (for -cnf-line).
+-- Written from scratch for the wiki. Requires TeX Live (for -cnf-line), with
+-- LuaTeX.
 
 local cache = assert(os.getenv("TIKZ_CACHE"), "tikz.lua: TIKZ_CACHE not set")
 local ROOT = os.getenv("WIKI_ROOT")
 -- Tool paths, set by the Makefile (make LATEX=... DVISVGM=...).
-local LATEX = os.getenv("LATEX") or "latex"
+local LATEX = os.getenv("LATEX") or "dvilualatex"
 local DVISVGM = os.getenv("DVISVGM") or "dvisvgm"
 if not pcall(pandoc.system.make_directory, cache, true) then
   io.stderr:write(cache .. ":\nError: tikz.lua could not create the diagram cache.\n"
@@ -36,7 +40,7 @@ end
 
 -- max_print_line: no line wrapping in the log, so errors are quoted whole.
 local LATEX_ARGS = {
-  "-no-shell-escape", "-cnf-line=openin_any=p", "-cnf-line=openout_any=p",
+  "--safer", "-no-shell-escape", "-cnf-line=openout_any=p",
   "-cnf-line=max_print_line=10000", "-interaction=nonstopmode", "-halt-on-error",
 }
 -- --verbosity=3: errors and warnings only. The optimizer's collapse-groups
@@ -55,6 +59,8 @@ local PREAMBLE = [[
 \documentclass{article}
 \def\pgfsysdriver{pgfsys-dvisvgm.def}
 \usepackage{amsmath,amssymb,tikz,tikz-cd}
+\usepackage[OT1]{fontenc}
+\renewcommand{\rmdefault}{cmr}
 \definecolor{blue}{HTML}{0000FF}
 \definecolor{teal}{HTML}{007E5E}
 \definecolor{brown}{HTML}{642204}
@@ -71,7 +77,9 @@ end
 -- Areas may be filled with a tint of a palette color or black: at most this
 -- share of the color, the rest white (teal!15).
 local MAX_TINT = 20
-local PREAMBLE_LINES = select(2, PREAMBLE:gsub("\n", ""))
+-- Loaded before the preamble, from the diagram's folder (tikz-sandbox.lua).
+local SANDBOX_LINE = '\\directlua{dofile("tikz-sandbox.lua")}\n'
+local PREAMBLE_LINES = select(2, (SANDBOX_LINE .. PREAMBLE):gsub("\n", ""))
 
 -- The largest SVG a diagram may draw (the largest was 71 KB on 2026-12-16).
 local MAX_SVG = 1024 * 1024
@@ -87,6 +95,16 @@ local function read(path)
   local s = f:read("a")
   f:close()
   return s
+end
+
+-- The sandbox LuaTeX runs, from beside this filter.
+local SANDBOX = read(pandoc.path.join({
+  pandoc.path.directory(PANDOC_SCRIPT_FILE), "tikz-sandbox.lua" }))
+if not SANDBOX then
+  io.stderr:write("site/filters/tikz-sandbox.lua:\nError: tikz.lua could not read "
+    .. "the diagram sandbox.\nFix: restore the file from the repository "
+    .. "(git checkout -- site/filters/tikz-sandbox.lua), then build again.\n")
+  os.exit(1)
 end
 
 -- true, or nil and why the file can't be written.
@@ -138,9 +156,24 @@ local function fail(where, error, fix)
 end
 
 -- The first TeX error in the log, and the diagram line it points at.
+-- The last Lua error in the log, for a diagram's \directlua: LuaTeX then
+-- reports only "==> Fatal error occurred". The format's own complaint when
+-- luaotfload isn't installed (Debian) is not the diagram's.
+local function lua_error(log)
+  local last
+  for msg in log:gmatch("\n%[\\directlua%]:%d+: ([^\n]+)") do
+    if not msg:find("luaotfload", 1, true) then last = msg end
+  end
+  return last
+end
+
 local function tex_error(log, src)
   local start = log:find("\n! ")
   if not start then return nil end
+  if log:find("^\n!%s+==> Fatal error occurred", start) then
+    local lua = lua_error(log)
+    if lua then return "Lua error in the diagram: " .. lua end
+  end
   local src_lines = lines(src)
   -- TeX counts lines from the top of the file, including the hidden preamble.
   local function diagram_line(n)
@@ -379,13 +412,17 @@ end
 -- How to fix a TeX error in a diagram.
 local TEX_FIX = "correct the diagram's TeX where the error points. To try it on "
   .. "its own, paste it into Overleaf, in a document with \\usepackage{tikz-cd}. "
-  .. 'STYLE.md, "Maths and diagrams" says more.'
+  .. 'STYLE.md, "Math and diagrams" says more.'
 
 -- The SVG, or nil, what went wrong and how to fix it.
 local function render(src)
   return pandoc.system.with_temporary_directory("tikz", function(dir)
     return pandoc.system.with_working_directory(dir, function()
-      local written, err = write("d.tex", PREAMBLE .. src .. "\n\\end{document}\n")
+      local written, err = write("tikz-sandbox.lua", SANDBOX)
+      if written then
+        written, err = write("d.tex", SANDBOX_LINE .. PREAMBLE .. src
+          .. "\n\\end{document}\n")
+      end
       if not written then
         return nil, "could not write the diagram to a temporary folder: " .. err,
           "check that the system's temporary folder can be written, then build "
@@ -446,7 +483,8 @@ function CodeBlock(el)
   local alt = el.attributes["fig-alt"] or ""
   local where = describe(count, alt)
   local key = table.concat(LATEX_ARGS, " ") .. "\n"
-    .. table.concat(DVISVGM_ARGS, " ") .. "\n" .. PREAMBLE .. el.text
+    .. table.concat(DVISVGM_ARGS, " ") .. "\n" .. SANDBOX .. SANDBOX_LINE .. PREAMBLE
+    .. el.text
   local path = pandoc.path.join({ cache, pandoc.sha1(key) .. ".svg" })
   local svg = read(path)
   local cached = svg ~= nil

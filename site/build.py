@@ -88,7 +88,7 @@ DOWNLOADS = {
 # (make variable, default command, what it is, where it comes from)
 TOOLS = [
     ("PANDOC", "pandoc", "Pandoc", "Pandoc"),
-    ("LATEX", "latex", "LaTeX", "TeX Live"),
+    ("LATEX", "dvilualatex", "LuaTeX's LaTeX (dvilualatex)", "TeX Live"),
     ("DVISVGM", "dvisvgm", "dvisvgm", "TeX Live"),
     ("GIT", "git", "Git", "Git"),
 ]
@@ -184,8 +184,8 @@ def check_tools() -> None:
                     f"the wiki needs {need['MIN_PANDOC']} or later."
                 )
         if var == "LATEX":
-            # Only TeX Live: the diagram filter's safety settings use its -cnf-line
-            # option.
+            # Only TeX Live's LuaTeX: the diagram filter's safety settings use its
+            # -cnf-line option, and its sandbox runs in LuaTeX.
             found = reported_version(cmd, r"TeX Live (\d{4})")
             if found and int(found) < int(need["MIN_TEXLIVE"]):
                 problems.append(
@@ -199,11 +199,12 @@ def check_tools() -> None:
                 first = (reported_version(cmd, r"([^\n]+)") or "nothing").strip()
                 problems.append(
                     Problem(
-                        f"'{cmd}' is not TeX Live's LaTeX (it reports: {first}); "
+                        f"'{cmd}' is not TeX Live's dvilualatex (it reports: {first}); "
                         "MiKTeX and other TeX distributions are not supported.",
                         f"install TeX Live {need['MIN_TEXLIVE']} or later "
-                        f"({DOWNLOADS['TeX Live']}), and tell make where its latex "
-                        "is if needed: make LATEX=/path/to/latex build.",
+                        f"({DOWNLOADS['TeX Live']}), and tell make where its "
+                        "dvilualatex is if needed: make LATEX=/path/to/dvilualatex "
+                        "build.",
                     )
                 )
 
