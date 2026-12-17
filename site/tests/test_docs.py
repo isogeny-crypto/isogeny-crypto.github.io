@@ -15,7 +15,9 @@ code, the workflows and the GitHub templates (FILES):
   * every link to FILE.md#anchor, or to #anchor inside a guide, is the anchor
     GitHub gives one of that guide's headings (lowercase, punctuation dropped,
     spaces as hyphens, a repeated heading numbered -1, -2, ...);
-  * README.md and CONTRIBUTING.md each have their Principles heading.
+  * README.md and CONTRIBUTING.md each have their Principles heading;
+  * README.md's Requirements names exactly the TeX files the build checks
+    for (TEX_FILES in site/build.py), so the guide can't fall behind.
 
 The check must pass on the repository. Then each control breaks one thing in
 a copy of the text, and the check must report it, which shows it can fail.
@@ -29,6 +31,8 @@ from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS.parent / "tools"))
+sys.path.insert(0, str(TESTS.parent))
+from build import TEX_FILES  # noqa: E402
 from wiki import ROOT, test_failure  # noqa: E402
 
 TEST = "site/tests/test_docs.py"
@@ -59,6 +63,7 @@ SECTION = re.compile(NAME + r', (?:"([^"\n]+)"|\*([^*\n]+)\*)')
 ANCHOR = re.compile(r"(?:\]\(|/blob/main/)(?:" + NAME + r")?#([^)\s>]+)")
 HEADING = re.compile(r"#{1,6} +(.+?) *#* *$")
 PRINCIPLES = {"README.md": "Principles", "CONTRIBUTING.md": "Principles"}
+TEX_FILE = re.compile(r"`([\w-]+\.(?:cls|sty|def|tfm|pro))`")
 
 
 def headings(text: str) -> list[str]:
@@ -99,10 +104,33 @@ def problems(texts: dict[str, str]) -> list[str]:
                 guide = m.group(1) + ".md" if m.group(1) else path
                 if guide in slugs and m.group(2) not in slugs[guide]:
                     found.append(f"{path}:{n}: {guide} has no anchor #{m.group(2)}.")
+    found.extend(tex_files_problems(texts.get("README.md", "")))
     for guide, section in PRINCIPLES.items():
         if section not in heads[guide]:
             found.append(f'{guide}: its "{section}" heading is missing.')
     return found
+
+
+def tex_files_problems(readme: str) -> list[str]:
+    """Where README.md's Requirements and build.TEX_FILES disagree."""
+    start = readme.find("\n## Requirements")
+    end = readme.find("\n## ", start + 1)
+    listed = set(TEX_FILE.findall(readme[start:end] if start >= 0 else ""))
+    wanted = {f for files in TEX_FILES.values() for f in files}
+    problems = []
+    if wanted - listed:
+        problems.append(
+            "README.md: Requirements doesn't list "
+            + ", ".join(sorted(wanted - listed))
+            + ", which the build checks for (TEX_FILES in site/build.py)."
+        )
+    if listed - wanted:
+        problems.append(
+            "README.md: Requirements lists "
+            + ", ".join(sorted(listed - wanted))
+            + ", which the build doesn't check for (TEX_FILES in site/build.py)."
+        )
+    return problems
 
 
 def read_all() -> dict[str, str]:
@@ -157,11 +185,18 @@ def main() -> None:
             None,
             'README.md: its "Principles" heading is missing',
         ),
+        "a TeX file README.md doesn't list": (
+            "README.md",
+            "drop:`xcolor.sty`",
+            "Requirements doesn't list xcolor.sty",
+        ),
     }
     for label, (path, line, want) in controls.items():
         copy = dict(texts)
         if line is None:
             copy[path] = copy[path].replace("## Principles", "## Aims")
+        elif line.startswith("drop:"):
+            copy[path] = copy[path].replace(line[5:], "")
         else:
             copy[path] = copy.get(path, "") + "\n" + line + "\n"
         caught = any(want in p for p in problems(copy))

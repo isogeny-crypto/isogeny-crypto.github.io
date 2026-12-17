@@ -113,8 +113,24 @@ TOOLS = [
     ("PANDOC", "pandoc", "Pandoc", "Pandoc"),
     ("LATEX", "dvilualatex", "LuaTeX's LaTeX (dvilualatex)", "TeX Live"),
     ("DVISVGM", "dvisvgm", "dvisvgm", "TeX Live"),
+    ("KPSEWHICH", "kpsewhich", "kpsewhich", "TeX Live"),
     ("GIT", "git", "Git", "Git"),
 ]
+# The files the diagrams need from TeX Live, by what each is for. README.md,
+# "Requirements", lists the same (site/tests/test_docs.py checks).
+TEX_FILES = {
+    "LaTeX": ("article.cls",),
+    "the AMS packages": ("amsmath.sty", "amssymb.sty"),
+    "TikZ and its colors": ("tikz.sty", "pgfsys-dvisvgm.def", "xcolor.sty"),
+    "commutative diagrams": ("tikz-cd.sty",),
+    "Computer Modern's fonts": ("cmr10.tfm",),
+    "dvips's PostScript headers, which dvisvgm reads for TikZ": (
+        "tex.pro",
+        "texps.pro",
+        "special.pro",
+        "color.pro",
+    ),
+}
 
 
 def as_version(text: str) -> tuple[int, ...]:
@@ -140,6 +156,62 @@ def reported_version(cmd: str, pattern: str) -> str | None:
 def fail(where: str, error: str, fix: str) -> NoReturn:
     """Stop the build with one message."""
     sys.exit(message(where, Problem(error, fix)))
+
+
+def missing_tex_files(kpsewhich: str) -> list[str]:
+    """The files in TEX_FILES that kpsewhich doesn't find, in order."""
+    wanted = [f for files in TEX_FILES.values() for f in files]
+    try:
+        out = subprocess.run(
+            [kpsewhich, *wanted],
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+            timeout=60,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return wanted
+    found = {Path(line.strip()).name for line in out.splitlines() if line.strip()}
+    return [f for f in wanted if f not in found]
+
+
+def tex_files_problem() -> Problem | None:
+    """A Problem naming the TeX files the diagrams need and don't find."""
+    missing = missing_tex_files(os.environ.get("KPSEWHICH", "kpsewhich"))
+    if not missing:
+        return None
+    return Problem(
+        f"TeX Live lacks {', '.join(missing)}, which the diagrams need.",
+        f"install the package that holds {'it' if len(missing) == 1 else 'each'} "
+        '(README.md, "Requirements", says how to find it), then build again.',
+    )
+
+
+def latex_problems(cmd: str, min_texlive: str) -> list[Problem]:
+    """Only TeX Live's LuaTeX will do: the diagram filter's safety settings use
+    its -cnf-line option, and its sandbox runs in LuaTeX."""
+    found = reported_version(cmd, r"TeX Live (\d{4})")
+    if found and int(found) < int(min_texlive):
+        return [
+            Problem(
+                f"TeX Live {found} is too old: the wiki needs TeX Live "
+                f"{min_texlive} or later.",
+                f"install a newer TeX Live ({DOWNLOADS['TeX Live']}).",
+            )
+        ]
+    if not found:
+        first = (reported_version(cmd, r"([^\n]+)") or "nothing").strip()
+        return [
+            Problem(
+                f"'{cmd}' is not TeX Live's dvilualatex (it reports: {first}); "
+                "MiKTeX and other TeX distributions are not supported.",
+                f"install TeX Live {min_texlive} or later "
+                f"({DOWNLOADS['TeX Live']}), and tell make where its "
+                "dvilualatex is if needed: make LATEX=/path/to/dvilualatex build.",
+            )
+        ]
+    return []
 
 
 def check_tools() -> None:
@@ -207,29 +279,12 @@ def check_tools() -> None:
                     f"the wiki needs {need['MIN_PANDOC']} or later."
                 )
         if var == "LATEX":
-            # Only TeX Live's LuaTeX: the diagram filter's safety settings use its
-            # -cnf-line option, and its sandbox runs in LuaTeX.
-            found = reported_version(cmd, r"TeX Live (\d{4})")
-            if found and int(found) < int(need["MIN_TEXLIVE"]):
-                problems.append(
-                    Problem(
-                        f"TeX Live {found} is too old: the wiki needs TeX Live "
-                        f"{need['MIN_TEXLIVE']} or later.",
-                        f"install a newer TeX Live ({DOWNLOADS['TeX Live']}).",
-                    )
-                )
-            elif not found:
-                first = (reported_version(cmd, r"([^\n]+)") or "nothing").strip()
-                problems.append(
-                    Problem(
-                        f"'{cmd}' is not TeX Live's dvilualatex (it reports: {first}); "
-                        "MiKTeX and other TeX distributions are not supported.",
-                        f"install TeX Live {need['MIN_TEXLIVE']} or later "
-                        f"({DOWNLOADS['TeX Live']}), and tell make where its "
-                        "dvilualatex is if needed: make LATEX=/path/to/dvilualatex "
-                        "build.",
-                    )
-                )
+            problems.extend(latex_problems(cmd, need["MIN_TEXLIVE"]))
+
+    if not problems:  # TeX Live's tools run: ask it for the files
+        tex = tex_files_problem()
+        if tex:
+            problems.append(tex)
 
     for note in notes:
         print(f"build: note: {note}", file=sys.stderr)

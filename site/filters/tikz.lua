@@ -409,6 +409,17 @@ end
 
 -- --- rendering ---------------------------------------------------------------
 
+-- A package file LaTeX couldn't find, which is TeX Live's gap, not the
+-- diagram's; or nil. A TikZ library (.code.tex) stays the diagram's error.
+local function missing_package(log)
+  local file = log:match("LaTeX Error: File `([^']+)' not found")
+  if file and (file:match("%.sty$") or file:match("%.cls$") or file:match("%.def$")
+      or file:match("%.fd$") or file:match("%.tfm$") or file:match("%.pro$")) then
+    return file
+  end
+  return nil
+end
+
 -- How to fix a TeX error in a diagram.
 local TEX_FIX = "correct the diagram's TeX where the error points, then build again. "
   .. 'STYLE.md, "Math and diagrams" says more.'
@@ -433,6 +444,12 @@ local function render(src)
       ok, err = pcall(pandoc.pipe, LATEX, args, "")
       local log = read("d.log") or ""
       if not ok then
+        local missing = missing_package(log)
+        if missing then
+          return nil, "TeX Live lacks " .. missing .. ", which diagrams need.",
+            "install the package that holds it (README.md, \"Requirements\", says how "
+              .. "to find it), then build again."
+        end
         local tex = tex_error(log, src)
         if tex then return nil, tex, TEX_FIX end
         return nil, "LaTeX did not run: " .. tostring(err),

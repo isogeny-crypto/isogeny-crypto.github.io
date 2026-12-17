@@ -27,6 +27,11 @@ cache.
 protection (no sandbox, no --safer), which must succeed: this proves the file
 is really readable, so the test is not passing for some other reason.
 
+The build checks, before anything else, that TeX Live holds the files the
+diagrams need (build.TEX_FILES): with a stand-in kpsewhich that finds all but
+xcolor.sty, it must name xcolor.sty alone, and with one that finds nothing,
+every file.
+
 Last, a diagram that never finishes must be stopped by the build's time
 limit (PAGE_TIME_LIMIT, set short here), with a message naming the page,
 nothing cached, and no LaTeX left running; and a cache folder that can't be
@@ -50,7 +55,14 @@ TESTS = Path(__file__).resolve().parent
 SITE = TESTS.parent
 FILTER = SITE / "filters" / "tikz.lua"
 sys.path.insert(0, str(SITE))
-from build import check_tools, run_limited, time_limit, too_slow  # noqa: E402
+from build import (  # noqa: E402
+    TEX_FILES,
+    check_tools,
+    missing_tex_files,
+    run_limited,
+    time_limit,
+    too_slow,
+)
 from wiki import quoted, read_messages, test_failure  # noqa: E402
 
 TEST = "site/tests/test_diagrams.py"
@@ -350,6 +362,34 @@ def check_harmless(
     return problems
 
 
+def check_tex_files() -> list[str]:
+    """Problems with build.missing_tex_files, run on stand-in kpsewhich programs."""
+    if os.name != "posix":
+        print("note  the stand-in kpsewhich programs need a POSIX system: not run")
+        return []
+    wanted = [f for files in TEX_FILES.values() for f in files]
+    problems = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, hides, want in (
+            ("no-xcolor", ["xcolor.sty"], ["xcolor.sty"]),
+            ("nothing", wanted, wanted),
+        ):
+            fake = Path(tmp) / f"kpsewhich-{name}"
+            fake.write_text(
+                f"#!{sys.executable}\n"
+                "import sys\n"
+                f"for a in sys.argv[1:]:\n"
+                f"    if a not in {hides!r}:\n"
+                "        print('/texmf/' + a)\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            got = missing_tex_files(str(fake))
+            if got != want:
+                problems.append(f"{name}: missing {got}, expected {want}")
+    return problems
+
+
 def main() -> None:
     check_tools()
     failures = 0
@@ -415,6 +455,9 @@ def main() -> None:
                     label = f"{md.name}: {a.get('fig-alt', h.strip())}"
                     problems = check_harmless(md.name, h, s, fill, canary, marker)
                     report(not problems, label, problems)
+
+    problems = check_tex_files()
+    report(not problems, "the build names the TeX files TeX Live lacks", problems)
 
     problems = check_bad_cache()
     report(not problems, "a cache folder that can't be created", problems)

@@ -47,6 +47,7 @@ PYTHON  = python3
 PANDOC  = pandoc
 LATEX   = dvilualatex
 DVISVGM = dvisvgm
+KPSEWHICH = kpsewhich
 GIT     = git
 
 # Code checks (make lint-code, make lint-extra)
@@ -155,7 +156,7 @@ CODESPELL_PAGES = index.md schemes
 BIOME_FLAGS = --line-width=88 --indent-style=space --skip=style/noDescendingSpecificity
 
 # site/build.py and the diagram filter read these from the environment.
-export PANDOC LATEX DVISVGM GIT MIN_PANDOC MIN_PYTHON MIN_TEXLIVE PAGE_TIME_LIMIT
+export PANDOC LATEX DVISVGM KPSEWHICH GIT MIN_PANDOC MIN_PYTHON MIN_TEXLIVE PAGE_TIME_LIMIT
 
 # --- Targets -----------------------------------------------------------------
 

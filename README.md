@@ -47,34 +47,68 @@ The aim is information that stays available and readable for years with little u
 | [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below |
 | [Git](https://git-scm.com/downloads) | any | the page credits and dates, from the history |
 
-From TeX Live, the diagrams need the programs `dvilualatex` and `dvisvgm`, and these files: `article.cls`, `amsmath.sty`, `amssymb.sty`, `tikz.sty`, `pgfsys-dvisvgm.def`, `tikz-cd.sty` and `cmr10.tfm`, and dvips's `tex.pro`, `texps.pro`, `special.pro` and `color.pro`. A full TeX Live has them all.
+From TeX Live, the diagrams need the programs `dvilualatex`, `dvisvgm` and `kpsewhich`, and these files:
+
+- LaTeX: `article.cls`;
+- the AMS packages: `amsmath.sty`, `amssymb.sty`;
+- TikZ and its colors: `tikz.sty`, `pgfsys-dvisvgm.def`, `xcolor.sty`;
+- commutative diagrams: `tikz-cd.sty`;
+- Computer Modern's fonts: `cmr10.tfm`;
+- dvips's PostScript headers, which dvisvgm reads for TikZ: `tex.pro`, `texps.pro`, `special.pro`, `color.pro`.
+
+A full TeX Live has them all. Systems split TeX Live into packages differently, so the line for your system (*Install*) may need one more: `make build` checks for each file first, and names any that is missing.
 
 Maintainers also check the code, with the tools in `DEBIAN_PACKAGES_CODE` in the [Makefile](Makefile); contributors don't need them. On Debian: `sudo apt install black flake8 mypy bandit lua-check yamllint codespell shellcheck`.
 
 ## Install
 
-The systems below have been tried, each with the line that passed `make test`. CI uses Debian 13, with the packages in `DEBIAN_PACKAGES` in the [Makefile](Makefile).
+Each system below gives the line that passed `make test`, and the versions it passed with.
 
-**Debian 13:**
+### Debian
+
+Debian 13 or later: Debian 12's Pandoc and Python are too old. `cat /etc/debian_version` shows your version; to upgrade, follow Debian's [upgrade guide](https://www.debian.org/releases/trixie/release-notes/upgrading.en.html). These are the packages CI uses (`DEBIAN_PACKAGES` in the [Makefile](Makefile)).
 
 ```bash
 sudo apt update
 sudo apt install git make pandoc python3 texlive-latex-base texlive-latex-recommended texlive-pictures texlive-fonts-recommended dvisvgm
 ```
 
-`cat /etc/debian_version` shows your version, which should be 13 or 13.x. On Debian 12, upgrade first, as Debian's [upgrade guide](https://www.debian.org/releases/trixie/release-notes/upgrading.en.html) explains.
+Tried on Debian 13.5 (2026-12-17), with Pandoc 3.1.11.1, Python 3.13.5, TeX Live 2024, dvisvgm 3.4.4, make 4.4.1 and Git 2.47.3.
 
-**Windows:** use Debian in WSL, Windows' own Linux ([Microsoft's guide](https://learn.microsoft.com/en-us/windows/wsl/install)). In PowerShell, run `wsl --install -d Debian`, open *Debian* from the Start menu, choose a user name and password, and run the Debian lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow.
+- **On Windows,** use Debian in WSL, Windows' own Linux ([Microsoft's guide](https://learn.microsoft.com/en-us/windows/wsl/install)): in PowerShell, run `wsl --install -d Debian`, open *Debian* from the Start menu, choose a user name and password, and run the lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow.
+- **On a Chromebook,** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, check its version as above, and run the lines above in its terminal. Managed school or work Chromebooks may have it switched off.
 
-**Chromebook:** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, check its version as above, and run the Debian lines in its terminal. Managed school or work Chromebooks may have it switched off.
-
-**Fedora 45:**
+### Fedora
 
 ```bash
 sudo dnf install git-core make pandoc-cli python3 texlive-latex texlive-amsmath texlive-amsfonts texlive-pgf texlive-tikz-cd texlive-dvisvgm texlive-dvips
 ```
 
-**Other systems:** install the tools in *Requirements* with your package manager, or from their official pages, linked in the table. Package names differ between systems: to find the package that holds one of the files above, search for the file, as in `dnf provides '*/tikz-cd.sty'` on Fedora or `apt-file search tikz-cd.sty` on Debian. [Repology](https://repology.org) lists each tool's package names and versions across systems. If you try one, tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what worked, and it can join the list above.
+Tried on Fedora 45 (2026-12-17), with Pandoc 3.7.0.2, Python 3.15.0, TeX Live 2026, dvisvgm 3.6, make 4.4.1 and Git 2.56.1.
+
+### openSUSE
+
+openSUSE's `sudo` asks for root's password.
+
+```bash
+sudo zypper install git make pandoc-cli python313 texlive-latex texlive-latex-bin texlive-amsmath texlive-amsfonts texlive-pgf texlive-tikz-cd texlive-cm texlive-dvisvgm texlive-dvips
+```
+
+Tried on openSUSE Tumbleweed 20261102 (2026-12-17), with Pandoc 3.14, Python 3.13.18, TeX Live 2026, dvisvgm 3.6, make 4.4.1 and Git 2.56.1.
+
+### Arch Linux
+
+Arch's WSL image runs as `root`, so the line has no `sudo`.
+
+```bash
+pacman -S git make pandoc-cli python texlive-basic texlive-latex texlive-latexrecommended texlive-pictures texlive-bin dvisvgm
+```
+
+Tried on Arch Linux (2026-12-17), with Pandoc 3.11, Python 3.14.10, TeX Live 2026, dvisvgm 3.7, make 4.4.1 and Git 2.56.1.
+
+### Other systems
+
+Install the tools in *Requirements* with your package manager, or from their official pages, linked there. Package names differ between systems: to find the package that holds one of the files listed in *Requirements*, search for the file, as in `dnf provides '*/tikz-cd.sty'` on Fedora or `apt-file search tikz-cd.sty` on Debian. [Repology](https://repology.org) lists each tool's package names and versions across systems. If you try one, tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what worked, and it can join this list.
 
 ## Quick start
 
@@ -113,7 +147,7 @@ Set any of them on the command line, for example `make PYTHON=py lint` or `make 
 
 | Variable | Default | What it is |
 |---|---|---|
-| `PYTHON`, `PANDOC`, `LATEX`, `DVISVGM`, `GIT` | `python3`, `pandoc`, `dvilualatex`, `dvisvgm`, `git` | The tools, for one installed elsewhere or under another name |
+| `PYTHON`, `PANDOC`, `LATEX`, `DVISVGM`, `KPSEWHICH`, `GIT` | `python3`, `pandoc`, `dvilualatex`, `dvisvgm`, `kpsewhich`, `git` | The tools, for one installed elsewhere or under another name |
 | `OUT` | `docs` | Where the site is built |
 | `PORT` | `8000` | The port of `make preview` |
 | `ARGS` | (empty) | Arguments for a helper or a check |
