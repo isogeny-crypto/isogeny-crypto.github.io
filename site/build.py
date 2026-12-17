@@ -21,6 +21,7 @@ no YAML from pages: the build reads each page's frontmatter itself.
 """
 
 import argparse
+import functools
 import html
 import html.parser
 import json
@@ -72,6 +73,28 @@ NOT_FOUND = SITE / "404.md"
 PROFILES = ROOT / ".github-profiles.json"
 
 PANDOC = os.environ.get("PANDOC", "pandoc")
+
+
+@functools.cache
+def math_option(pandoc: str = PANDOC) -> str:
+    """Pandoc's option for MathML: --math-method=mathml from Pandoc 3.11, which
+    warns about the old --mathml, or --mathml before it, which knows no other.
+    Pandoc is asked, so no version table is kept."""
+    try:
+        # A real conversion: Pandoc answers --version before it checks options.
+        r = subprocess.run(
+            [pandoc, "--math-method=mathml", "--from", "markdown", "--to", "html5"],
+            input="$x$",
+            capture_output=True,
+            check=False,
+            encoding="utf-8",
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "--mathml"  # check_tools reports a Pandoc that doesn't run
+    return "--math-method=mathml" if r.returncode == 0 else "--mathml"
+
+
 # Pages are Pandoc Markdown without raw HTML: HTML a page contains shows as text,
 # so a page cannot add scripts, styles or frames. No YAML either: Pandoc would
 # read a YAML block anywhere in a page, aliases and all.
@@ -286,7 +309,7 @@ def too_slow(where: str, limit: float, diagrams: bool) -> str:
     """The message for a page whose Pandoc run was stopped."""
     fix = (
         "check the page's diagrams: the usual cause is one that never finishes, "
-        "such as a loop in its TeX. Try each one on its own, in Overleaf."
+        "such as a loop in its TeX."
         if diagrams
         else "Pandoc itself took that long on the page's text: look for what you "
         "changed last, such as a very long formula or table."
@@ -396,7 +419,7 @@ def titles_html(all_pages: list[Path]) -> dict[Path, str]:
             READER,
             "--to",
             "html5",
-            "--mathml",
+            math_option(),
             "--wrap=none",
             "--lua-filter",
             str(SITE / "filters" / "maths.lua"),
@@ -591,7 +614,7 @@ def build_page(
         # English terms in references ("pp.", not the CSL's default German "S.").
         "-M",
         "lang=en",
-        "--mathml",
+        math_option(),
         "-V",
         f"root={root}",
         "-V",
@@ -717,7 +740,7 @@ def as_written(lines: list[str]) -> list[str]:
         if m:
             formula = undo_rewrites(m.group(1))
             again = run_limited(
-                [PANDOC, "--from", READER, "--to", "html5", "--mathml"],
+                [PANDOC, "--from", READER, "--to", "html5", math_option()],
                 time_limit(),
                 input=f"$${formula}$$",
             )
@@ -744,8 +767,7 @@ def stop_on_warnings(warnings: dict[str, list[str]]) -> None:
                     Problem(
                         "Pandoc warned about the page:\n" + "\n".join(as_written(w)),
                         "correct what the warning names. A formula Pandoc can't "
-                        "convert would show as TeX on the page: correct its TeX, "
-                        "and try it on its own in a TeX editor such as Overleaf.",
+                        "convert would show as TeX on the page: correct its TeX.",
                     ),
                 )
                 for page, w in warnings.items()

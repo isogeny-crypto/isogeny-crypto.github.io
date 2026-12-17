@@ -20,7 +20,7 @@ How to send a change to the wiki. See also: [STYLE.md](STYLE.md) (what a page co
 
 What the wiki's content stands for. The rules in this guide and in [STYLE.md](STYLE.md) put them into practice; [README.md](README.md#principles) has the principles of the system that builds the site.
 
-1. **Open to humans.** Humans interested in isogeny-based cryptography are welcome to contribute, with or without AI assistance. A free GitHub account is needed to contribute.
+1. **Open to humans.** Humans interested in isogeny-based cryptography are welcome to contribute, with or without AI assistance. A free GitHub account is all it takes.
 2. **Humans are responsible.** Each contributor checks what they write and takes responsibility for it. Contributors' changes go through a pull request, reviewed by a maintainer before it's merged. Neither can catch everything, so readers are asked to report errors.
 3. **One paper per scheme.** A scheme is listed once its paper is published at a conference or in a journal: a baseline that screens out unsound proposals, not a proof that the paper is right. Everything on a page except *Progress* comes from that paper, which the page cites. *Progress* records what came later (attacks, fixes, errata, implementations), each with a link to its source.
 4. **Linked and compared.** Pages link to the other schemes they build on, differ from or break, and compare with them, so a reader can move through the field as in any wiki. A page links to the other scheme's page rather than citing its paper.
@@ -40,10 +40,10 @@ What the wiki's content stands for. The rules in this guide and in [STYLE.md](ST
 
 To see what others are working on, look at the [open issues](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues) and [pull requests](https://github.com/isogeny-crypto/isogeny-crypto.github.io/pulls).
 
-There are two ways to work; use whichever you're comfortable with:
+There are two ways to work:
 
-- **On your own computer:** a one-time install of Pandoc, TeX and a few other tools ([README.md](README.md#install)). Then a preview takes seconds. This is the way to write a page or a whole section, and the way maintainers review. The tools are tested on Debian; other systems should work but aren't checked.
-- **In the browser:** nothing to install, for small changes, such as fixing an error or adding a *Progress* entry. If you set up a preview, it takes about 3 minutes to update after each change.
+- **On your own computer:** install the tools once ([README.md](README.md#install) lists the systems tried); then a preview takes seconds. This is the way to write a page or a whole section, and the way maintainers review.
+- **In the browser:** nothing to install, for small changes such as fixing an error or adding a *Progress* entry. A preview, if you set one up, takes about 3 minutes after each change.
 
 ## Before you start
 
@@ -53,7 +53,7 @@ There are two ways to work; use whichever you're comfortable with:
 
 ## On your computer
 
-The main way to contribute, and the way to write a page or a whole section. You install the tools once; after that you work in your own editor, and a preview of the whole wiki takes seconds. Commands are typed in a terminal. The tools are tested on Debian; other systems should work but aren't checked. For Git itself, Software Carpentry's [Version Control with Git](https://swcarpentry.github.io/git-novice/) and GitHub's [Git Guides](https://github.com/git-guides) are good introductions.
+The main way to contribute, and the way to write a page or a whole section. You install the tools once; after that you work in your own editor, and a preview of the whole wiki takes seconds. Commands are typed in a terminal. For Git itself, Software Carpentry's [Version Control with Git](https://swcarpentry.github.io/git-novice/) and GitHub's [Git Guides](https://github.com/git-guides) are good introductions.
 
 ### One-time setup
 
@@ -119,7 +119,7 @@ The main way to contribute, and the way to write a page or a whole section. You 
    git push -u origin fix-qfesta-keygen
    ```
    Git prints a link that starts `https://github.com/YOUR-USERNAME/isogeny-crypto.github.io/pull/new/`. Open it: GitHub shows the pull request form. Check the row at the top, as step 1 of [Open a pull request](#open-a-pull-request) says, then go on from its step 2.
-6. After a review, or to add more: change the files on the same branch, then `make test`, `git add`, `git commit` and `git push` again (without `-u origin …` from now on). The pull request updates by itself; its checks may wait for a maintainer again, as in step 4 of [Open a pull request](#open-a-pull-request).
+6. After a review, or to add more: change the files on the same branch, then `make test`, `git add`, `git commit` and `git push` again (without `-u origin …` from now on). The pull request updates by itself; its checks may wait for a maintainer again, as in step 5 of [Open a pull request](#open-a-pull-request).
 
 ### Adding a scheme
 
@@ -158,11 +158,11 @@ The last line deletes the branch in your fork; skip it if GitHub already did.
 
 ## In the browser
 
-Small changes, such as fixing an error or adding a *Progress* entry, can be made in a web browser, with nothing to install. For a new page or a whole section, work on your own computer: in the browser, each preview takes minutes. You change your own copy of the wiki on GitHub (your *fork*), check the result on your own preview site if you set one up, and then ask for the change to be taken into the wiki (a *pull request*). A maintainer reviews it and merges it. [GitHub's glossary](https://docs.github.com/en/get-started/learning-about-github/github-glossary) explains GitHub's words.
+Small changes, such as fixing an error or adding a *Progress* entry, can be made in the browser, with nothing to install. For a new page or a whole section, work on your own computer: in the browser, each preview takes minutes.
 
 ### One-time setup
 
-Optional. It gives you your own preview site, where you see your change as the wiki will show it, maths and diagrams included, before you send it. It takes six steps, once. Without it you can still make changes: the pull request's checks say whether your change builds, but you don't see it. To skip it, sign in to GitHub and go to *Fix something or add a Progress entry*.
+Optional. It gives you your own preview site, where you see your change as the wiki will show it, math and diagrams included, before you send it. It takes six steps, once. Without it you can still make changes: the pull request's checks say whether your change builds, but you don't see it. To skip it, sign in to GitHub and go to *Fix something or add a Progress entry*.
 
 1. Sign in to [GitHub](https://github.com/), or create a free account.
 2. Open the [wiki's repository](https://github.com/isogeny-crypto/isogeny-crypto.github.io) and click **Fork** (top right). On the next page, click **Create fork** (bottom right), leaving everything as it is. Your fork is at `https://github.com/YOUR-USERNAME/isogeny-crypto.github.io`.
@@ -176,7 +176,7 @@ Optional. It gives you your own preview site, where you see your change as the w
 1. On the wiki, open the page and click **Edit this page**. GitHub opens the file in its editor and says that your change will go to a new branch in your fork. That is what should happen. If GitHub says you need to fork the repository first, click **Fork this repository**: it makes your fork and opens the editor.
 
    If you have write access to the wiki's repository (maintainers do), GitHub would change the wiki itself instead. Open the file in your fork: in the editor's address, replace `isogeny-crypto/isogeny-crypto.github.io` with `YOUR-USERNAME/isogeny-crypto.github.io`.
-2. Make the change. A *Progress* entry is a bullet under `## Progress`, near the end of the file, written as in [STYLE.md](STYLE.md#progress), *Progress*; leave any `TODO` lines there that still apply. The **Preview** tab shows the text roughly; the maths and the diagrams appear only on your preview site.
+2. Make the change. A *Progress* entry is a bullet under `## Progress`, near the end of the file, written as in [STYLE.md](STYLE.md#progress), *Progress*; leave any `TODO` lines there that still apply. The **Preview** tab shows the text roughly; the math and the diagrams appear only on your preview site.
 3. Click **Commit changes...** (top right). Replace the message with a short one saying what the change does, such as `Fix degree of phi in QFESTA keygen`. If GitHub offers a choice, choose **Create a new branch for this commit and start a pull request**. Click **Propose changes**. GitHub saves the change on a new branch in your fork, named like `patch-1` (any name works), and shows a page called *Comparing changes*. Don't click **Create pull request** there yet. If you did *One-time setup*, check your preview first; if not, go to [Open a pull request](#open-a-pull-request).
 4. To change another file as part of the same change, open your fork, choose your branch (such as `patch-1`) in the branch menu at the top left, open the file, click the pencil (**Edit**), and commit to that branch. To add a file, click **Add file** on your branch, then **Create new file**.
 
@@ -207,18 +207,20 @@ Both routes end here: the change is on a branch of your fork, and you ask for it
 1. Open your fork's main page and choose your branch in the branch menu (top left). Click **Contribute**, then **Open pull request**. Check the row at the top: it reads *base repository: isogeny-crypto/isogeny-crypto.github.io* and *base: main*, then your fork and your branch. On your first pull request, a box on the right welcomes you and may cover the end of the row: close it with its **X**.
 2. **Title:** GitHub suggests your commit message, or your branch's name, such as *Patch 1*, if the branch has several commits. Make it say what the change does, as your commit message did.
 3. **Description:** GitHub fills it in from a form. Write the **Change** in a sentence and the **Source** (the paper, such as `ePrint 2024/760`). Tick a box by writing `[x]` in place of `[ ]`, and only when it is true. Untick **Allow edits by maintainers**, below the description: the change stays yours alone (see [Authorship and AI](#authorship-and-ai)). When the pull request is merged, the title and description become the change's record in the wiki's history.
-4. Click **Create pull request**. Two checks run: **Build**, as in your fork, and **Authorship**, which checks that the change is yours. It fails on a `Co-authored-by:` line or a "Generated with" line in a commit message, the title or the description (see [Authorship and AI](#authorship-and-ai)). Until you have had a pull request merged, the checks wait for a maintainer to let them run, each time you push: at first no checks show, or *Some checks need approval*, and **Merge status** (top right) has a red mark. They run once a maintainer approves them. Three things on the page are normal: *This branch has not been deployed*, and the check *Deploy* shown as skipped, since a pull request isn't published until it is merged; and *Merge is blocked: User does not have push access to the repository.*, since only maintainers merge.
+4. Click **Create pull request**. Two checks run: **Build**, as in your fork, and **Authorship**, which checks that the change is yours ([Authorship and AI](#authorship-and-ai)).
+5. **Until you have had a pull request merged,** the checks wait for a maintainer to let them run, after each push: at first no checks show, or *Some checks need approval*, and **Merge status** (top right) has a red mark. Also normal: *This branch has not been deployed* and a skipped *Deploy* check, since a pull request isn't published until it is merged; and *Merge is blocked: User does not have push access to the repository.*, since only maintainers merge.
 
 ### Review and merge
 
-- A maintainer reads the change against the paper, builds it on their own computer to see the pages, and may comment, or ask for changes that must be made before merging (*Changes requested*). Your preview is for you: the review doesn't need it. Make the changes yourself, on the same branch, as in step 4 of *Fix something or add a Progress entry*, or step 6 of *Make a change* on your computer: the pull request and your preview update by themselves. Reply to each comment, so the maintainer knows it's done. If a comment holds a *suggested change*, make it yourself rather than click **Commit suggestion**: that commit would make the reviewer its co-author, and *Authorship* would fail.
-- When it's ready, the maintainer merges it (squashed into one change), and it appears on the wiki a few minutes later. GitHub then offers to delete your branch: do.
+- A maintainer reads the change against the paper and builds it on their own computer; your preview isn't needed. They may comment, or ask for changes that must be made before merging (*Changes requested*).
+- Make the changes yourself, on the same branch: step 4 of *Fix something or add a Progress entry* in the browser, or step 6 of *Make a change* on your computer. The pull request updates by itself. Reply to each comment, so the maintainer knows it's done.
+- If a comment holds a *suggested change*, make it yourself rather than click **Commit suggestion**: that would make the reviewer a co-author of your commit, and *Authorship* would fail.
+- When it's ready, the maintainer merges it, squashed into one change, and it appears on the wiki a few minutes later. GitHub then offers to delete your branch: do.
 
 ### Commits
 
 - One scheme or one fix per pull request.
 - Commit messages and pull request titles say what the change does, as a command: `Add PIKE key-establishment page`, `Fix degree of phi in QFESTA keygen`. Not `update` or `typos`.
-- A pull request is merged once a maintainer approves it and its checks pass, squashed into one change.
 
 ## Authorship and AI
 
@@ -241,7 +243,7 @@ The wiki covers isogeny-based **key establishment** (key exchange, PKE, KEM, upd
 
 1. **Peer-reviewed:** published at a conference or in a journal. An ePrint alone doesn't qualify.
 2. **Named** by its paper. A scheme its paper doesn't name is listed by its authors' initials, as the literature cites it (JS, GPS, BDKLP).
-3. **New or modified:** named variants count (e.g. AprèsSQI). Attacks, implementations and fixes don't; they go in the scheme's *Progress* section ([STYLE.md](STYLE.md#progress)).
+3. **New or modified:** named variants count (such as AprèsSQI). Attacks, implementations and fixes don't; they go in the scheme's *Progress* section ([STYLE.md](STYLE.md#progress)).
 
 Each scheme gets one page. When one paper introduces several schemes, each gets its own page, and they share one BibTeX entry. For other primitives (hash functions, VDFs, …), open an issue first.
 
@@ -252,7 +254,7 @@ Each scheme gets one page. When one paper introduces several schemes, each gets 
 | Command | Does |
 |---|---|
 | `make format` | Applies the layout, including the braces around titles |
-| `make verify-bib ARGS='--fix'` | Compares entries with Crossref (the published version) and applies the safe fixes: DOI, missing pages/volume/number, capitalization. It lists anything else for you to decide. CI runs it, as advice, on the entries a PR changes. |
+| `make verify-bib ARGS='--fix'` | Compares entries with Crossref (the published version) and applies the safe fixes: DOI, missing pages/volume/number, capitalization. It lists anything else for you to decide. CI runs it, as advice, on the entries a pull request changes. |
 | `make lint` | Checks everything else, including that every entry is used in `schemes.yml` |
 
 - **Key:** the scheme name in lowercase letters and digits (`poke`, `ksidh`). A paper introducing several schemes has one entry with a joint key (`msidh-mdsidh`).
@@ -279,16 +281,16 @@ key-establishment:
 The home page shows these as `● SIDH (2011–2022)`. The year comes from the `references.bib` entry, and the name links to `schemes/<list>/<name>.md` once that page exists.
 
 - **List:** `key-establishment` for key exchange, PKE, KEM, etc.; `digital-signature` for signatures and identification protocols.
-- **`name`:** exactly as the paper writes it (`POKÉ`, `$\Pi$-CSIDH`). Markdown and `$maths$` work; values aren't quoted, and can't contain commas, braces or brackets.
-- **`bib`:** the `references.bib` key ([Bibliography](#bibliography)). Add the entry in the same PR.
-- **`broken`** (optional): the year of an attack that no parameter change can fix, i.e. the year it became public. It shows as a year range on the home page and as a banner on the scheme's page. Attacks that are fixable go in *Progress*, not here.
+- **`name`:** exactly as the paper writes it (`POKÉ`, `$\Pi$-CSIDH`). Markdown and `$math$` work; values aren't quoted, and can't contain commas, braces or brackets.
+- **`bib`:** the `references.bib` key ([Bibliography](#bibliography)). Add the entry in the same pull request.
+- **`broken`** (optional): the year an attack that no parameter change can fix became public. It shows as a year range on the home page and as a banner on the scheme's page. Attacks that are fixable go in *Progress*, not here.
 - **Order:** the home page sorts by year and keeps the file order within a year, so append a new line at the end of its list (`make add-scheme` does this).
-- **`disc`:** each technique's share of the scheme, as percentages summing to 100 (e.g. `torsion=100`, `torsion=50 quaternion=50`):
+- **`disc`:** each technique's share of the scheme, as percentages summing to 100 (such as `torsion=100` or `torsion=50 quaternion=50`):
   - `torsion` **torsion points:** publishes or relies on images of torsion points under secret isogenies (SIDH-style, higher-dimensional/Kani).
   - `quaternion` **quaternion algebra:** computes with quaternion orders and ideals via the Deuring correspondence (KLPT, ideal-to-isogeny).
   - `group-action` **group action:** built on a commutative class-group action (CSIDH, CSURF, SCALLOP).
 
-  Write it as `torsion=50 quaternion=50`, with any of these techniques. If you're unsure which apply, ask in the PR; maintainers decide. A new technique is added by the maintainers: its list is `TECHNIQUES` in `site/filters/discs.lua`, which says what else it needs.
+  Write it as `torsion=50 quaternion=50`, with any of these techniques. If you're unsure which apply, ask in the pull request; maintainers decide. A new technique is added by the maintainers: its list is `TECHNIQUES` in `site/filters/discs.lua`, which says what else it needs.
 
 ## Home-page links
 

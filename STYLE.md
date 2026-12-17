@@ -10,7 +10,7 @@ What a scheme page contains, and how it is written. [CONTRIBUTING.md](CONTRIBUTI
 |---|---|
 | **Overview** | **One paragraph**, plain English: the problem, what the scheme builds on, and its key idea. Cites the introducing paper. |
 | **Scheme Design** | The algorithms in the paper's order and with its names, as `###` subsections. Key establishment: parameters, then keygen, encrypt or encapsulate, decrypt or decapsulate. Signatures: parameters, keygen, the identification protocol, sign, verify, naming the transform used (Fiat–Shamir, …). |
-| **Security Assumptions** | Theory only: the security notion proved (such as IND-CPA, or sEUF-CMA in the QROM), then one bullet per hardness assumption with its **name**, a precise statement, and whether it is **new** or **borrowed**. A borrowed assumption links to the page of the scheme that introduced it (`/schemes/<list>/<scheme>.md#security-assumptions`); if that scheme has no page yet, write `TODO` in place of the link. No attack costs, parameter conditions or implementation remarks: attacks belong in *Progress*, and parameter conditions in *Scheme Design*. |
+| **Security Assumptions** | Theory only: the security notion proved (such as IND-CPA, or sEUF-CMA in the QROM), then one bullet per hardness assumption with its **name**, a precise statement, and whether it is **new** or **borrowed**. A borrowed assumption links to the page of the scheme that introduced it (`/schemes/<list>/<scheme>.md#security-assumptions`); if that scheme has no page yet, name it and mark the link to come: `(borrowed from SeaSign; TODO: link its page once written)`. No attack costs, parameter conditions or implementation remarks: attacks belong in *Progress*, and parameter conditions in *Scheme Design*. |
 | **Progress** | As in [Progress](#progress). |
 
 - **`TODO`** marks what is still to come: a paragraph `TODO`, or `TODO: …` saying what to write or where to look (`TODO: ePrint 2019/1288.`). It may stand alone in a section not yet written, or beside written paragraphs in any section. No section is left empty: write it, or write `TODO`. The Overview is the one section that must be written, with at least one paragraph that doesn't start with `TODO` and cites the scheme's paper.
@@ -36,8 +36,8 @@ What a scheme page contains, and how it is written. [CONTRIBUTING.md](CONTRIBUTI
 
 - A diagram is a block that starts ` ```{.tikz fig-alt="…"} ` and ends ` ``` `, holding a `tikzpicture` or `tikzcd` environment. `make preview` shows it as it will be published.
 - **`fig-alt` is required:** one or two sentences describing the diagram, for readers who can't see it. Lint fails without it, or while it is `TODO`.
-- The packages are `amsmath`, `amssymb`, `tikz` and `tikz-cd`, as on Overleaf, so `\mathfrak` and the other AMS fonts work. Load TikZ libraries with `\usetikzlibrary{…}` inside the block.
-- A diagram only draws: it can't read other files, read the environment or run commands, and the build stops with a message if it tries. It is compiled with LuaLaTeX, but pdfLaTeX on Overleaf shows it the same.
+- The packages are `amsmath`, `amssymb`, `tikz` and `tikz-cd`, so `\mathfrak` and the other AMS fonts work. Load TikZ libraries with `\usetikzlibrary{…}` inside the block.
+- A diagram only draws: it can't read other files, read the environment or run commands, and the build stops with a message if it tries.
 - **Colors** come from the wiki's palette, which works in light and dark mode: `blue`, `teal`, `brown`, `purple`, `magenta`, black and white, and for areas a light tint of one of them, at most 20 (`teal!15`). TeX's own colors fail the build. Don't let color be the only difference: use a line style or a label too.
 - For help with TikZ: [tikz.dev](https://tikz.dev/) (the manual), [quiver](https://q.uiver.app/) (draws commutative diagrams and writes the `tikz-cd`), and [Mathcha](https://www.mathcha.io/).
 

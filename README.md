@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/isogeny-crypto/isogeny-crypto.github.io/actions/workflows/build.yml/badge.svg)](https://github.com/isogeny-crypto/isogeny-crypto.github.io/actions/workflows/build.yml)
 
-Source for **[isogeny-crypto.github.io](https://isogeny-crypto.github.io)**. The pages are Markdown; [Pandoc](https://pandoc.org) turns them into a static website, with maths as MathML and TikZ diagrams drawn by TeX as SVG. The rest is a thin layer of our own in [`site/`](site/README.md).
+Source for **[isogeny-crypto.github.io](https://isogeny-crypto.github.io)**. The pages are Markdown; [Pandoc](https://pandoc.org) turns them into a static website, with math as MathML and TikZ diagrams drawn by TeX as SVG. The rest is a thin layer of our own in [`site/`](site/README.md).
 
 **Adding content:** [CONTRIBUTING.md](CONTRIBUTING.md), and [STYLE.md](STYLE.md) for what a page contains. **Maintaining:** [MAINTAINING.md](MAINTAINING.md). This file covers the build.
 
@@ -12,7 +12,7 @@ The aim is information that stays available and readable for years with little u
 
 1. **Stable.**
    - The wiki is built with community-maintained free and open-source tools (Pandoc, TeX Live, Python, GNU make and Git), as packaged in Debian stable, which changes them only for security and serious bugs.
-   - CI runs in a Debian image pinned by digest, and the maths font and GitHub's actions are pinned exactly.
+   - CI runs in a Debian image pinned by digest, and the math font and GitHub's actions are pinned exactly.
    - Upgrades are planned once a year, in December, and checked by a diff of the output.
    - A page's address comes from its scheme's name and list, and lint enforces the naming rules, so the address changes only if the name, the list or the host does.
 2. **Modular and evolving.**
@@ -24,89 +24,69 @@ The aim is information that stays available and readable for years with little u
    - AI helped write it, but the maintainers are responsible for making sure the site works as it should: a site made for people is the responsibility of people.
 4. **Secure.**
    - For readers: pages run only the site's own small script, load nothing from other sites (no CDN, no tracking), and store nothing but the reader's light or dark choice, in their own browser.
-   - Pages work without JavaScript: maths is MathML, not drawn by a script.
+   - Pages work without JavaScript: math is MathML, not drawn by a script.
    - For the build: contributor input is untrusted. TeX runs sandboxed, pages can't contain raw HTML, and diagrams pass an allowlist.
    - For CI: only GitHub's own actions, pinned, with the fewest permissions and no configured secrets. Each run installs the tools from Debian's archives, its security archive included, so they come with Debian's latest security fixes.
 5. **Friendly to every reader.** We try to make the wiki easy to read for everyone, and claim no more than we have checked. The steps taken so far:
-   - Maths is MathML, with each formula's TeX kept alongside it, and every diagram has a text description.
+   - Math is MathML, with each formula's TeX kept alongside it, and every diagram has a text description.
    - Text follows the reader's size setting, and nothing scrolls sideways on a phone except wide formulas, tables and diagrams. The links, the search, the menu and the light/dark switch are built to work from the keyboard.
    - The palette has at least 5:1 contrast, and its colors are chosen to stay distinct under the three common forms of color blindness.
    - Automated checks test part of WCAG 2.2 AA, the guideline we follow, and a manual checklist is run once a year.
-   - Not there yet: screen readers don't read the maths well (Narrator with Edge, tried 2026-12-17).
+   - Not there yet: screen readers don't read the math well (Narrator with Edge, tried 2026-12-17).
    - Not tried yet: NVDA, JAWS and VoiceOver, and most of the [manual checklist](MAINTAINING.md#accessibility-checklist-manual).
 
    If you use a screen reader or other assistive technology, please try a page and tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what works and what doesn't. Suggestions are welcome too: we work them in.
 
 ## Requirements
 
-| Tool | Version | For | On each system |
-|---|---|---|---|
-| [Pandoc](https://pandoc.org/installing.html) | 3.1.11 or later | the pages, citations, maths | [Repology](https://repology.org/project/pandoc/versions) |
-| [Python](https://www.python.org/downloads/) | 3.12 or later, standard library only | the build, lint and checks | [Repology](https://repology.org/project/python/versions) |
-| [TeX Live](https://tug.org/texlive/), with LuaTeX and dvisvgm | 2022 or later (not MiKTeX) | diagrams, drawn by `dvilualatex`: see *What TeX Live must hold* | [Repology](https://repology.org/project/texlive/versions), [dvisvgm](https://repology.org/project/dvisvgm/versions) |
-| [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below | [Repology](https://repology.org/project/make/versions) |
-| [Git](https://git-scm.com/downloads) | any | the page credits and dates come from the history | [Repology](https://repology.org/project/git/versions) |
+| Tool | Version | For |
+|---|---|---|
+| [Pandoc](https://pandoc.org/installing.html) | 3.1.11 or later | the pages, citations, math |
+| [Python](https://www.python.org/downloads/) | 3.12 or later | the build, lint and checks (standard library only) |
+| [TeX Live](https://tug.org/texlive/), not MiKTeX | 2022 or later | the diagrams |
+| [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below |
+| [Git](https://git-scm.com/downloads) | any | the page credits and dates, from the history |
 
-**What TeX Live must hold.** Package names differ between systems; these files don't. Diagrams need:
+From TeX Live, the diagrams need the programs `dvilualatex` and `dvisvgm`, and these files: `article.cls`, `amsmath.sty`, `amssymb.sty`, `tikz.sty`, `pgfsys-dvisvgm.def`, `tikz-cd.sty` and `cmr10.tfm`, and dvips's `tex.pro`, `texps.pro`, `special.pro` and `color.pro`. A full TeX Live has them all.
 
-- the programs `dvilualatex` (LuaTeX with its LaTeX format) and `dvisvgm`;
-- `article.cls`; `amsmath.sty`; `amssymb.sty` (the AMS fonts); `tikz.sty` and `pgfsys-dvisvgm.def` (PGF); `tikz-cd.sty`; and Computer Modern's fonts in the OT1 encoding (`cmr10.tfm`);
-- dvips's PostScript headers, which dvisvgm reads for TikZ's drawing: `tex.pro`, `texps.pro`, `special.pro` and `color.pro`.
-
-To find which package holds a file, ask your package manager. Fedora's command was tried on Fedora 45 (2026-12-17); the others are each manager's own, untested here:
-
-| System | Which package holds `tikz-cd.sty`? |
-|---|---|
-| Debian, Ubuntu | `apt-file search tikz-cd.sty` (after `sudo apt install apt-file` and `sudo apt-file update`) |
-| Fedora | `dnf provides '*/tikz-cd.sty'` |
-| openSUSE | `zypper search --provides 'tex(tikz-cd.sty)'` |
-| Arch | `pacman -F tikz-cd.sty` (after `sudo pacman -Fy`) |
-
-A search may also find a file of the same name in a package that isn't TeX's (`color.pro` is in `a2ps` too): take the TeX one. Installing all of TeX Live always works, at a few gigabytes.
-
-[Repology](https://repology.org) lists each tool's package name and version in each system's package repositories, so you can see whether yours is new enough. It doesn't cover winget, Windows' package manager (see *Install*).
-
-The reference platform is Debian 13: CI builds with exactly the packages in `DEBIAN_PACKAGES` in the [Makefile](Makefile).
-
-Maintainers also check the code, with the tools in `DEBIAN_PACKAGES_CODE` (black, flake8, mypy, bandit, luacheck, yamllint, codespell); contributors don't need them. On Debian: `sudo apt install black flake8 mypy bandit lua-check yamllint codespell shellcheck`.
+Maintainers also check the code, with the tools in `DEBIAN_PACKAGES_CODE` in the [Makefile](Makefile); contributors don't need them. On Debian: `sudo apt install black flake8 mypy bandit lua-check yamllint codespell shellcheck`.
 
 ## Install
 
-**Debian 13** (the tested route):
+The systems below have been tried, each with the line that passed `make test`. CI uses Debian 13, with the packages in `DEBIAN_PACKAGES` in the [Makefile](Makefile).
+
+**Debian 13:**
 
 ```bash
 sudo apt update
 sudo apt install git make pandoc python3 texlive-latex-base texlive-latex-recommended texlive-pictures texlive-fonts-recommended dvisvgm
 ```
 
-These are the packages in `DEBIAN_PACKAGES`, the ones CI uses. `cat /etc/debian_version` shows your version: 13 or a 13.x number. On Debian 12, upgrade first, as Debian's [upgrade guide](https://www.debian.org/releases/trixie/release-notes/upgrading.en.html) explains.
+`cat /etc/debian_version` shows your version, which should be 13 or 13.x. On Debian 12, upgrade first, as Debian's [upgrade guide](https://www.debian.org/releases/trixie/release-notes/upgrading.en.html) explains.
 
-**Windows:** use Debian in WSL, Windows' own Linux. In PowerShell, run `wsl --install -d Debian`, open *Debian* from the Start menu, choose a user name and password, and run the two lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow. [Microsoft's guide to WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
+**Windows:** use Debian in WSL, Windows' own Linux ([Microsoft's guide](https://learn.microsoft.com/en-us/windows/wsl/install)). In PowerShell, run `wsl --install -d Debian`, open *Debian* from the Start menu, choose a user name and password, and run the Debian lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow.
 
-**Chromebook:** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, and run the two lines above in its terminal, after checking its version as above. Managed school or work Chromebooks may have it switched off.
+**Chromebook:** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, check its version as above, and run the Debian lines in its terminal. Managed school or work Chromebooks may have it switched off.
 
-**Other systems:** not tested. Install each tool in *Requirements* with your system's package manager: find the package's name in the manager's own package search below, and check its version against *Requirements* (Repology shows the versions too). Package names differ between systems, and a system may split a tool into several packages; TeX Live in particular needs the packages that hold `amsmath`, `amssymb`, `tikz`, `tikz-cd` and dvisvgm. Where your manager lacks a tool, or has one too old, install it from its official page, linked in *Requirements*. TeX Live, not MiKTeX.
+**Fedora 45:**
 
-| Package manager | Systems | Its package search |
-|---|---|---|
-| apt | Debian, Ubuntu, ChromeOS, WSL (the Debian lines above) | [packages.debian.org](https://packages.debian.org/), [packages.ubuntu.com](https://packages.ubuntu.com/) |
-| dnf | Fedora | [packages.fedoraproject.org](https://packages.fedoraproject.org/) |
-| zypper | openSUSE | [software.opensuse.org](https://software.opensuse.org/) |
-| pacman | Arch | [archlinux.org/packages](https://archlinux.org/packages/) |
-| brew | macOS | [formulae.brew.sh](https://formulae.brew.sh/); for TeX, [MacTeX](https://tug.org/mactex/) |
-| winget | Windows (native; WSL is the tested route) | `winget search NAME` in a terminal, or Microsoft's list, [winget-pkgs](https://github.com/microsoft/winget-pkgs); winget has no TeX Live package: TeX Live's [Windows installer](https://tug.org/texlive/windows.html) |
+```bash
+sudo dnf install git-core make pandoc-cli python3 texlive-latex texlive-amsmath texlive-amsfonts texlive-pgf texlive-tikz-cd texlive-dvisvgm texlive-dvips
+```
+
+**Other systems:** install the tools in *Requirements* with your package manager, or from their official pages, linked in the table. Package names differ between systems: to find the package that holds one of the files above, search for the file, as in `dnf provides '*/tikz-cd.sty'` on Fedora or `apt-file search tikz-cd.sty` on Debian. [Repology](https://repology.org) lists each tool's package names and versions across systems. If you try one, tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what worked, and it can join the list above.
 
 ## Quick start
 
-To build the wiki and look at it, with the tools installed:
+To build the wiki and look at it, once the tools are installed:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/isogeny-crypto.github.io.git
+git clone https://github.com/isogeny-crypto/isogeny-crypto.github.io.git
 cd isogeny-crypto.github.io
 make preview
 ```
 
-`YOUR-USERNAME` is your GitHub account, once you have made your fork. Then open http://localhost:8000. `make test` runs everything CI checks: run it before pushing. To contribute, follow [CONTRIBUTING.md](CONTRIBUTING.md#on-your-computer), *On your computer*, from the start.
+Then open http://localhost:8000. `make test` runs everything CI checks. To contribute, start from [CONTRIBUTING.md](CONTRIBUTING.md#on-your-computer), *On your computer*, which clones your own fork instead.
 
 ## Commands
 
@@ -142,7 +122,7 @@ Set any of them on the command line, for example `make PYTHON=py lint` or `make 
 | `DEBIAN_IMAGE`, `DEBIAN_PACKAGES`, `DEBIAN_PACKAGES_CODE` | see the Makefile | CI's platform: the Debian 13 image, pinned by digest, and its packages; the workflows hold copies, which `make test` checks |
 | `BLACK`, `FLAKE8`, `MYPY`, `BANDIT`, `LUACHECK`, `YAMLLINT`, `CODESPELL`, `BIOME`, `ACTIONLINT`, `ZIZMOR`, `SHELLCHECK` | the tools' names | The code checks, for one installed elsewhere |
 | `BIOME_VERSION`, `ACTIONLINT_VERSION`, `ZIZMOR_VERSION` and their `_SHA256` | see the Makefile | The releases `make lint-extra` was last run with, and their hashes |
-| `PAGELLA_MATH_VERSION` | `1.632` | The version of the maths font shipped in `site/fonts/` |
+| `PAGELLA_MATH_VERSION` | `1.632` | The version of the math font shipped in `site/fonts/` |
 
 Two environment variables are read by the tools: `GITHUB_TOKEN`, for `make profiles` (set by CI), and `BIBCHECK_MAILTO`, an email address that `make verify-bib` sends to Crossref for its faster "polite" service.
 
@@ -154,7 +134,7 @@ schemes.yml               every listed scheme: name, bib key, disc, broken year
 schemes/<list>/*.md       one page per scheme (key-establishment, digital-signature)
 references.bib            the papers that introduce the schemes in schemes.yml
 site/                     the build: template, CSS, JavaScript, filters, tools, tests (site/README.md)
-.github/                  CI workflows, issue forms, PR template
+.github/                  CI workflows, issue forms, pull request template
 ```
 
 Generated, not committed: `docs/` (the site), `.tikz-cache/` (diagrams), `.cache/` (Crossref answers), `.github-profiles.json` (GitHub usernames for the credits).

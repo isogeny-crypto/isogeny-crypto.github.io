@@ -16,15 +16,19 @@ and a few symbols, and how the build reports maths Pandoc cannot convert.
    - the TeX kept in the MathML comes back exactly as written;
    - Pandoc does not warn.
    A control checks that Pandoc alone still makes plain brackets stretch, so
-   the test is not passing for some other reason. If it fails after a Pandoc
-   upgrade, the filter may no longer be needed.
+   the test is not passing for some other reason. If a newer Pandoc no longer
+   does, that is a note, not a failure: the filter may no longer be needed
+   once the oldest Pandoc the wiki supports doesn't need it either.
 2. Every page of the wiki gets the same first and third checks, and its
    stretching brackets must be exactly those after \\left, \\right and \\middle,
    and those of matrices and binomials.
 3. Each symbol fix in FIXES gives the MathML listed, and its TeX comes back
    as written. A control checks that Pandoc alone still writes it otherwise;
-   if one fails after a Pandoc upgrade, that fix may no longer be needed.
-4. A formula Pandoc cannot convert stops the build, and the message names the
+   where it doesn't, that is a note, as for the brackets.
+4. build.math_option, which asks Pandoc for its MathML option, gives
+   --math-method=mathml for a Pandoc that takes it (3.11 and later) and
+   --mathml for one that doesn't (3.1.11), checked with two stand-in Pandocs.
+5. A formula Pandoc cannot convert stops the build, and the message names the
    page and gives Pandoc's own warning about the formula as written.
 
 Python standard library only. Written from scratch for the wiki.
@@ -34,6 +38,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -45,6 +50,7 @@ sys.path.insert(0, str(SITE))
 from build import (  # noqa: E402
     ROOT,
     check_tools,
+    math_option,
     pages,
     stop_on_warnings,
     undo_rewrites,
@@ -125,7 +131,7 @@ def convert(
 ) -> tuple[list[str], list[str]]:
     """Pandoc's MathML for source (Markdown text, or a page's path):
     (formulas, warnings)."""
-    args = [PANDOC, "--from", "markdown", "--to", "html5", "--mathml"]
+    args = [PANDOC, "--from", "markdown", "--to", "html5", math_option()]
     args += ["--lua-filter", str(FILTER)] if use_filter else []
     r = subprocess.run(
         args + ([str(source)] if from_file else []),
@@ -222,14 +228,16 @@ def check_cases(report: Report) -> None:
         plain_brackets = [
             p for (t, want), p in zip(CASES, plain) if want is not None and F in want
         ]
-        report(
-            any(T in stretch(p) for p in plain_brackets),
-            "control: without the filter, Pandoc makes plain brackets stretch",
-            [
-                "Pandoc no longer does: check whether site/filters/maths.lua is "
-                "still needed"
-            ],
-        )
+        if any(T in stretch(p) for p in plain_brackets):
+            report(
+                True, "control: without the filter, Pandoc makes plain brackets stretch"
+            )
+        else:
+            print(
+                "note  this Pandoc no longer makes plain brackets stretch: the bracket "
+                "fix in site/filters/maths.lua may go once the oldest Pandoc the wiki "
+                "supports doesn't need it either"
+            )
 
 
 def check_pages(report: Report) -> None:
@@ -270,15 +278,45 @@ def check_fixes(report: Report) -> None:
             if contains and contains not in text:
                 problems.append(f"the MathML does not contain {contains}")
             if before and before not in html.unescape(ANNOTATION.sub("", p)):
-                problems.append(
-                    f"control: Pandoc alone no longer writes {before}; "
-                    "check whether this fix is still needed"
+                print(
+                    f"note  this Pandoc alone no longer writes {before} for {t}: the "
+                    "fix may go once the oldest Pandoc the wiki supports doesn't "
+                    "need it either"
                 )
             if not contains and not before and f != p:
                 problems.append(
                     "the filter changed this formula, which it must leave alone"
                 )
             report(not problems, f"fix: {t}", problems)
+
+
+def check_math_option(report: Report) -> None:
+    """build.math_option with a Pandoc that takes --math-method and one that
+    doesn't, each a small stand-in script."""
+    if os.name != "posix":
+        print("note  math_option's stand-in Pandocs need a POSIX system: not run")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        fakes = {}
+        for name, takes in (("new", True), ("old", False)):
+            fake = Path(tmp) / f"pandoc-{name}"
+            fake.write_text(
+                f"#!{sys.executable}\n"
+                "import sys\n"
+                f"if {not takes} and any(a.startswith('--math-method') "
+                "for a in sys.argv):\n"
+                "    sys.exit('Unknown option --math-method.')\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            fakes[name] = str(fake)
+        got = (math_option(fakes["new"]), math_option(fakes["old"]))
+    want = ("--math-method=mathml", "--mathml")
+    report(
+        got == want,
+        "the math option: --math-method=mathml where Pandoc takes it, else --mathml",
+        [f"got {got}, expected {want}"],
+    )
 
 
 def check_broken(report: Report) -> None:
@@ -318,6 +356,7 @@ def main() -> None:
     check_cases(report)
     check_pages(report)
     check_fixes(report)
+    check_math_option(report)
     check_broken(report)
 
     if failures:

@@ -410,8 +410,7 @@ end
 -- --- rendering ---------------------------------------------------------------
 
 -- How to fix a TeX error in a diagram.
-local TEX_FIX = "correct the diagram's TeX where the error points. To try it on "
-  .. "its own, paste it into Overleaf, in a document with \\usepackage{tikz-cd}. "
+local TEX_FIX = "correct the diagram's TeX where the error points, then build again. "
   .. 'STYLE.md, "Math and diagrams" says more.'
 
 -- The SVG, or nil, what went wrong and how to fix it.
@@ -437,7 +436,8 @@ local function render(src)
         local tex = tex_error(log, src)
         if tex then return nil, tex, TEX_FIX end
         return nil, "LaTeX did not run: " .. tostring(err),
-          "check that LaTeX works on its own (latex --version), then build again."
+          "check that LaTeX works on its own (dvilualatex --version), then build "
+            .. "again."
       end
       if log:find("runsystem(", 1, true) then
         return nil,
