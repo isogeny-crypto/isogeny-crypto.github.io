@@ -31,7 +31,7 @@
 #                      package (see LINT_EXTRA below; not run by CI)
 #
 # Helpers, with their arguments in ARGS (details at the top of each file in site/tools/):
-#   make add-scheme ARGS='2026/1014 "Updatable FESTA" --list key-establishment --disc torsion=100'
+#   make add-scheme ARGS='YYYY/NNNN "NAME" --list key-establishment --disc torsion=100'
 #   make new-page ARGS='"Updatable FESTA"'
 #   make format                    rewrite references.bib in its canonical layout
 #   make verify-bib ARGS='--fix'   check references.bib against Crossref

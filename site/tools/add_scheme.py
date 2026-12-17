@@ -2,7 +2,7 @@
 
   make add-scheme ARGS='PAPER NAME [NAME ...] --list LIST --disc DISC'
 
-  PAPER  the paper that introduces the scheme: an ePrint ID or URL (2026/1014),
+  PAPER  the paper that introduces the scheme: an ePrint ID or URL (YYYY/NNNN),
          a DOI (10.1007/...), or the key of an entry already in references.bib
          (to list another scheme from the same paper)
   NAME   the scheme's name exactly as the paper writes it; give several names
@@ -11,11 +11,11 @@
   DISC   technique shares, e.g. "torsion=50 quaternion=50"
          (CONTRIBUTING.md, "Home-page lists")
 
-Examples (each typed on one line):
-  make add-scheme ARGS='2026/1014 "Updatable FESTA" --list key-establishment
+Examples (each typed on one line; quote a NAME with spaces):
+  make add-scheme ARGS='YYYY/NNNN "NAME" --list key-establishment
                         --disc "torsion=50 quaternion=50"'
-  make add-scheme ARGS='10.1007/978-3-031-30589-4_10 M-SIDH MD-SIDH
-                        --list key-establishment --disc torsion=100'
+  make add-scheme ARGS='10.NNNN/DOI NAME1 NAME2 --list digital-signature
+                        --disc group-action=100'
 
 The entry is built from Crossref (the published version) when the paper is in
 proceedings, otherwise from the ePrint: then also give --venue and --year

@@ -44,22 +44,41 @@ The aim is information that stays available and readable for years with little u
 | [Pandoc](https://pandoc.org/installing.html) | 3.1.11 or later | the pages, citations, maths |
 | [Python](https://www.python.org/downloads/) | 3.12 or later, standard library only | the build, lint and checks |
 | [TeX Live](https://tug.org/texlive/) with dvisvgm | 2022 or later (not MiKTeX) | diagrams: `amsmath`, `amssymb`, `tikz`, `tikz-cd` |
-| GNU make | 3.81 or later | the commands below |
+| [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below |
 | [Git](https://git-scm.com/downloads) | any | the page credits and dates come from the history |
 
 The reference platform is Debian 13: CI builds with exactly the packages in `DEBIAN_PACKAGES` in the [Makefile](Makefile).
 
 Maintainers also check the code, with the tools in `DEBIAN_PACKAGES_CODE` (black, flake8, mypy, bandit, luacheck, yamllint, codespell); contributors don't need them. On Debian: `sudo apt install black flake8 mypy bandit lua-check yamllint codespell shellcheck`.
 
-## Quick start
+## Install
+
+**Debian 13** (the tested route):
 
 ```bash
-git clone https://github.com/isogeny-crypto/isogeny-crypto.github.io.git
+sudo apt update
+sudo apt install git make pandoc python3 texlive-latex-base texlive-latex-recommended texlive-pictures texlive-fonts-recommended dvisvgm
+```
+
+These are the packages in `DEBIAN_PACKAGES`, the ones CI uses. `cat /etc/debian_version` shows your version: 13 or a 13.x number. On Debian 12, upgrade first, as Debian's [upgrade guide](https://www.debian.org/releases/trixie/release-notes/upgrading.en.html) explains.
+
+**Windows:** use Debian in WSL, Windows' own Linux. In PowerShell, run `wsl --install -d Debian`, open *Debian* from the Start menu, choose a user name and password, and run the two lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow. [Microsoft's guide to WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
+
+**Chromebook:** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, and run the two lines above in its terminal, after checking its version as above. Managed school or work Chromebooks may have it switched off.
+
+**Other systems:** install each tool in *Requirements* from its official page, linked there. Not tested.
+
+## Quick start
+
+To build the wiki and look at it, with the tools installed:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/isogeny-crypto.github.io.git
 cd isogeny-crypto.github.io
 make preview
 ```
 
-Then open http://localhost:8000. `make test` runs everything CI checks: run it before pushing.
+`YOUR-USERNAME` is your GitHub account, once you have made your fork. Then open http://localhost:8000. `make test` runs everything CI checks: run it before pushing. To contribute, follow [CONTRIBUTING.md](CONTRIBUTING.md#on-your-computer), *On your computer*, from the start.
 
 ## Commands
 

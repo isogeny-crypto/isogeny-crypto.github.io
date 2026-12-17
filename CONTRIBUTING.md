@@ -2,15 +2,13 @@
 
 See also: [README.md](README.md) (build), [MAINTAINING.md](MAINTAINING.md) (maintainers), [Code of Conduct](CODE_OF_CONDUCT.md).
 
-1. [Ways to contribute](#1-ways-to-contribute)
-   - [In the browser](#in-the-browser)
-2. [Scope](#2-scope)
-3. [Setup](#3-setup)
-4. [Workflow](#4-workflow)
-5. [Adding a scheme page](#5-adding-a-scheme-page)
-6. [Rules](#6-rules)
-7. [Commits and pull requests](#7-commits-and-pull-requests)
-8. [Checklist](#8-checklist)
+- [1. Ways to contribute](#1-ways-to-contribute)
+  - [In the browser](#in-the-browser)
+- [2. Scope](#2-scope)
+- [On your computer](#on-your-computer)
+- [6. Rules](#6-rules)
+- [7. Commits and pull requests](#7-commits-and-pull-requests)
+- [8. Checklist](#8-checklist)
 
 ## Principles
 
@@ -32,13 +30,13 @@ What the wiki's content stands for. The rules below put them into practice; [REA
 | Report an error | **Report an issue** link on the page, or [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new/choose) |
 | Fix an error, improve a page, add a *Progress* entry | **Edit this page** link on the page, as in [In the browser](#in-the-browser), or on your own computer |
 | Suggest a missing scheme | *Propose a scheme* issue |
-| Write a page or a whole section | On your own computer, [§3](#3-setup)–[§5](#5-adding-a-scheme-page). It helps to [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) first saying what you plan, so no one else starts the same work |
+| Write a page or a whole section | [On your computer](#on-your-computer), as in [Adding a scheme](#adding-a-scheme). It helps to [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) first saying what you plan, so no one else starts the same work |
 
 To see what others are working on, look at the [open issues](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues) and [pull requests](https://github.com/isogeny-crypto/isogeny-crypto.github.io/pulls).
 
 There are two ways to work; use whichever you're comfortable with:
 
-- **On your own computer:** a one-time install of Pandoc, TeX and a few other tools ([README.md](README.md#prerequisites)). Then a preview takes seconds. This is the way to write a page or a whole section, and the way maintainers review. The tools are tested on Debian; other systems should work but aren't checked.
+- **On your own computer:** a one-time install of Pandoc, TeX and a few other tools ([README.md](README.md#install)). Then a preview takes seconds. This is the way to write a page or a whole section, and the way maintainers review. The tools are tested on Debian; other systems should work but aren't checked.
 - **In the browser:** nothing to install, for small changes, such as fixing an error or adding a *Progress* entry. If you set up a preview, it takes about 3 minutes to update after each change.
 
 ## In the browser
@@ -81,14 +79,14 @@ If something goes wrong:
 
 ### Open a pull request
 
-1. Open your fork's main page and choose your branch in the branch menu (top left). Click **Contribute**, then **Open pull request**. Check the row at the top: it reads *base repository: isogeny-crypto/isogeny-crypto.github.io* and *base: main*, then your fork and your branch.
+1. Open your fork's main page and choose your branch in the branch menu (top left). Click **Contribute**, then **Open pull request**. Check the row at the top: it reads *base repository: isogeny-crypto/isogeny-crypto.github.io* and *base: main*, then your fork and your branch. On your first pull request, a box on the right welcomes you and may cover the end of the row: close it with its **X**.
 2. **Title:** GitHub suggests your commit message, or your branch's name, such as *Patch 1*, if the branch has several commits. Make it say what the change does, as your commit message did.
 3. **Description:** GitHub fills it in from a form. Write the **Change** in a sentence and the **Source** (the paper, such as `ePrint 2024/760`). Tick a box by writing `[x]` in place of `[ ]`, and only when it is true. When the pull request is merged, the title and description become the change's record in the wiki's history.
-4. Click **Create pull request**. Two checks run: **Build**, as in your fork, and **Authorship**, which checks that the change is yours. It fails on a `Co-authored-by:` line or a "Generated with" line in a commit message, the title or the description (see [AI tools](#610-ai-tools)). On your first pull request, the checks wait until a maintainer lets them run.
+4. Click **Create pull request**. Two checks run: **Build**, as in your fork, and **Authorship**, which checks that the change is yours. It fails on a `Co-authored-by:` line or a "Generated with" line in a commit message, the title or the description (see [AI tools](#610-ai-tools)). Until you have had a pull request merged, the checks wait for a maintainer to let them run, each time you push: at first no checks show, or *Some checks need approval*, and **Merge status** (top right) has a red mark. They run once a maintainer approves them. Three things on the page are normal: *This branch has not been deployed*, and the check *Deploy* shown as skipped, since a pull request isn't published until it is merged; and *Merge is blocked: User does not have push access to the repository.*, since only maintainers merge.
 
 ### Review and merge
 
-- A maintainer reads the change against the paper, builds it on their own computer to see the pages, and may comment or ask for changes. Your preview is for you: the review doesn't need it. Make them on the same branch, as in step 4 of *Fix something or add a Progress entry*: the pull request and your preview update by themselves. Reply to each comment, so the maintainer knows it's done.
+- A maintainer reads the change against the paper, builds it on their own computer to see the pages, and may comment or ask for changes. Your preview is for you: the review doesn't need it. Make them on the same branch, as in step 4 of *Fix something or add a Progress entry*, or step 6 of *Make a change* on your computer: the pull request and your preview update by themselves. Reply to each comment, so the maintainer knows it's done.
 - When it's ready, the maintainer merges it (squashed into one change), and it appears on the wiki a few minutes later. GitHub then offers to delete your branch: do.
 - If you're stuck, say so in a comment on the pull request, or [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new). An unfinished pull request is fine.
 
@@ -106,56 +104,110 @@ The wiki covers isogeny-based **key establishment** (key exchange, PKE, KEM, upd
 
 Each scheme gets one page. When one paper introduces several schemes, each gets its own page, and they share one BibTeX entry. For other primitives (hash functions, VDFs, …), open an issue first.
 
-## 3. Setup
+## On your computer
 
-Prerequisites: [README → Prerequisites](README.md#prerequisites).
+The main way to contribute, and the way to write a page or a whole section. You install the tools once; after that you work in your own editor, and a preview of the whole wiki takes seconds. Commands are typed in a terminal. The tools are tested on Debian; other systems should work but aren't checked. For Git itself, Software Carpentry's [Version Control with Git](https://swcarpentry.github.io/git-novice/) and GitHub's [Git Guides](https://github.com/git-guides) are good introductions.
 
-```bash
-gh repo fork isogeny-crypto/isogeny-crypto.github.io --clone=false   # or "Fork" on GitHub
-git clone https://github.com/<you>/isogeny-crypto.github.io.git
-cd isogeny-crypto.github.io
-git remote add upstream https://github.com/isogeny-crypto/isogeny-crypto.github.io.git
-npm ci
-```
+### One-time setup
 
-## 4. Workflow
+1. Install the tools: [README.md](README.md#install), *Install*.
+2. Tell Git who you are. The name and email you give here go into each change you make, and **both are public**: anyone can read them in the wiki's history. The wiki credits you from them.
+   - **Name:** your real name, or your GitHub username.
+   - **Email:** one your GitHub account has, so that the credits link to your GitHub profile. To keep your own address private, use the `@users.noreply.github.com` address that GitHub gives you: on GitHub, click your picture, then **Settings**, then **Emails**. It is in the text at the top of the page, which says that web-based Git operations are linked to it.
+   ```bash
+   git config --global user.name "YOUR-NAME"
+   git config --global user.email "YOUR-PUBLIC-EMAIL"
+   ```
+3. Connect Git to your GitHub account, so that you can send your changes to GitHub (*push* them). If Git already pushes to GitHub from this computer, skip this step. Otherwise, the steps below set up an *SSH key*: a pair of files on your computer, whose public half you give to GitHub, which then recognizes your computer. Nothing else needs installing. (Other ways work too, as [GitHub's guide](https://docs.github.com/en/get-started/git-basics/about-remote-repositories) explains; then clone with the address they use in step 5.)
+   1. Make the key, labeled with the email you log in to GitHub with, as GitHub's own guide does. The label only names the key, so you can tell your keys apart; GitHub recognizes you by the key itself.
+      ```bash
+      ssh-keygen -t ed25519 -C "YOUR-LOGIN-EMAIL"
+      ```
+      Press Enter to keep the file it suggests. It then asks for a passphrase, which protects the key if someone copies your files: type one (nothing shows as you type), and Git asks for it when you push; or press Enter twice for none.
+   2. Show the public half, and copy the line it prints, from `ssh-ed25519` to your email:
+      ```bash
+      cat ~/.ssh/id_ed25519.pub
+      ```
+   3. On GitHub, click your picture (top right), then **Settings**, then **SSH and GPG keys** in the list on the left, then **New SSH key**. Give it a title that names this computer, paste the line into *Key*, and click **Add SSH key**.
+   4. Check that GitHub recognizes it:
+      ```bash
+      ssh -T git@github.com
+      ```
+      The first time, it asks whether to trust GitHub's server and shows its fingerprint: check that it is one of [GitHub's fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints), then type `yes`. If you chose a passphrase, it asks for it. It should end by greeting you by your GitHub username: *Hi YOUR-USERNAME! You've successfully authenticated, but GitHub does not provide shell access.*
 
-One branch per contribution. Never commit to `main`.
+   [GitHub's guide to SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) says more.
+4. Make your own copy of the wiki on GitHub (your *fork*): open the [wiki's repository](https://github.com/isogeny-crypto/isogeny-crypto.github.io) and click **Fork** (top right). On the next page, click **Create fork** (bottom right), leaving everything as it is.
+5. Copy your fork to your computer (*clone* it), and tell Git where the wiki itself is (`upstream`), so that you can bring in others' changes:
+   ```bash
+   git clone git@github.com:YOUR-USERNAME/isogeny-crypto.github.io.git
+   cd isogeny-crypto.github.io
+   git remote add upstream https://github.com/isogeny-crypto/isogeny-crypto.github.io.git
+   ```
+6. Build the wiki and look at it:
+   ```bash
+   make preview
+   ```
+   Then open http://localhost:8000/ in your browser (on Windows, any browser opens it from WSL). The first build draws every diagram, which takes longer; later builds draw only the diagrams that changed. Press Ctrl+C in the terminal to stop it.
 
-```bash
-git switch main && git pull upstream main        # start up to date
-git switch -c add-sidh-um                        # branch: add-…, fix-…, progress-…
-npm run preview                                  # live preview (shows drafts)
-npm run lint                                     # quick rule check while writing
-npm test                                         # everything CI checks; run before pushing
-git add <files>                                  # by name, not `git add .`
-git commit -m "Add SIDH UM key-establishment page"
-git push -u origin add-sidh-um                   # then open the PR from the printed link
-```
+### Make a change
 
-- **The PR:** fill in the template, as [In the browser](#open-a-pull-request) explains. CI lints, builds, and checks links. Each push to your fork also updates your preview site, once it is set up as in [In the browser](#one-time-setup).
-- **Review changes:** commit and push to the same branch.
-- **Conflicts:** `git fetch upstream && git rebase upstream/main`, fix the conflicts, then `git push --force-with-lease`.
-- **After merging:** `git switch main && git pull upstream main && git branch -d <branch>`.
+1. Start from the wiki as it is now, on a new *branch* (a named line of changes, kept apart from `main`):
+   ```bash
+   git switch main
+   git pull upstream main
+   git push origin main
+   git switch -c fix-qfesta-keygen
+   ```
+   Any branch name works; `fix-…`, `progress-…` or `add-…` say what it's for. The first three lines bring your copy and your fork up to date, so the checks compare your change with the wiki as it is now.
+2. Edit the files in any text editor. To see the result, run `make preview` again (Ctrl+C stops the last one) and reload the page. `make lint` checks the rules in a second, without building.
+3. Before you send it, run `make test`: it does everything the checks on GitHub do, and prints a line for each. If all is well, its last line is *make test passed.* If not, it stops at the first check that fails. Each problem it finds says where it is (the file, and the line), the **Error** (what causes it) and the **Fix** (how to make it go away).
+4. Save the change in Git (*commit* it), naming each file you changed or added:
+   ```bash
+   git add schemes/key-establishment/qfesta.md
+   git commit -m "Fix degree of phi in QFESTA keygen"
+   ```
+   The message says what the change does, as in [§7](#7-commits-and-pull-requests). `git status` lists what you changed.
+5. Send it to your fork:
+   ```bash
+   git push -u origin fix-qfesta-keygen
+   ```
+   Git prints a link that starts `https://github.com/YOUR-USERNAME/isogeny-crypto.github.io/pull/new/`. Open it: GitHub shows the pull request form. Check the row at the top, as step 1 of [Open a pull request](#open-a-pull-request) says, then go on from its step 2.
+6. After a review, or to add more: change the files on the same branch, then `make test`, `git add`, `git commit` and `git push` again (without `-u origin …` from now on). The pull request updates by itself; its checks may wait for a maintainer again, as in step 4 of [Open a pull request](#open-a-pull-request).
 
-## 5. Adding a scheme page
+### Adding a scheme
 
-Running example: **Updatable FESTA** ([ePrint 2026/1014](https://eprint.iacr.org/2026/1014)). The scripts do the bookkeeping, so you can spend your time on the content.
+The tools do the bookkeeping, so you can spend your time on the content. Work on a new branch, as in step 1 of *Make a change*.
 
 1. **Paper:** work from the paper that introduces the scheme (the proceedings version, or the latest ePrint revision).
-2. **List it**, if the home page doesn't already: one command writes its `references.bib` entry (from Crossref, or the ePrint if the proceedings aren't out) and its `schemes.yml` line.
+2. **List it**, if the home page doesn't already: one command writes its `references.bib` entry (from Crossref, or from the ePrint if the proceedings aren't out) and its `schemes.yml` line.
    ```bash
-   make add-scheme ARGS='2026/1014 "Updatable FESTA" --list key-establishment --disc "torsion=50 quaternion=50"'
+   make add-scheme ARGS='YYYY/NNNN "NAME" --list LIST --disc "DISC"'
    ```
-   Use the name exactly as the paper writes it, and choose the disc as in [§6.7](#67-home-page-lists). Add `--dry-run` to see the result first. Then check the entry against the paper.
-3. **Page:** create it from the template, with the title, date and citation key filled in:
-   ```bash
-   npm run new-page -- "Updatable FESTA"     # → schemes/key-establishment/updatablefesta.qmd
-   ```
-   Write it following [§6](#6-rules), and delete the template comments. `npm run preview` shows it as you write; the home page links to it by itself.
-4. **Publish:** delete `draft: true` once Overview, Scheme Design and Security Assumptions are complete. Until then the page is hidden from the site, and links to it show as plain text.
+   In place of the capitals:
+   - `YYYY/NNNN`: the paper's ePrint number, such as `2024/760`, or the DOI of its published version.
+   - `NAME`: the scheme's name, exactly as the paper writes it, in double quotes.
+   - `LIST`: `key-establishment` or `digital-signature`.
+   - `DISC`: its share of each technique, such as `torsion=50 quaternion=50`, chosen as in [§6.7](#67-home-page-lists).
 
-Run `npm test` before you push: it does everything CI does. Its messages say what to change.
+   If the proceedings aren't out yet, it says so and asks you to add `--venue` and `--year`, such as `--venue ASIACRYPT --year 2026`. Add `--dry-run` at the end, inside the quotes, to see the result without writing it. Then check the entry against the paper. The home page lists the scheme by its year, wherever its line is.
+3. **Page:** start it from the template, with the title, today's date and the citation key filled in. For example, for Updatable FESTA, which is listed already:
+   ```bash
+   make new-page ARGS='"Updatable FESTA"'
+   ```
+   This writes `schemes/key-establishment/updatablefesta.md`. A name with spaces needs the double quotes inside the single ones. Each section starts as a `TODO` line saying what to write. Write at least the subtitle and the Overview, following [§6](#6-rules); a section you don't write keeps its `TODO`. `make preview` shows the page as you write, and the home page links to it by itself. The page is published once its pull request is merged.
+4. **Send it:** steps 3 to 5 of *Make a change*. Add the page, and `references.bib` and `schemes.yml` if step 2 changed them.
+
+### Before your next change
+
+Once your pull request is merged or closed, delete its branch, and start the next change at step 1 of *Make a change*:
+
+```bash
+git switch main
+git branch -D fix-qfesta-keygen
+git push origin --delete fix-qfesta-keygen
+```
+
+The last line deletes the branch in your fork; skip it if GitHub already did.
 
 ## 6. Rules
 
@@ -167,7 +219,7 @@ These `##` sections, in this order:
 |---|---|
 | **Overview** | **One paragraph**, plain English: the problem, what the scheme builds on, and its key idea. Cites the introducing paper. |
 | **Scheme Design** | The algorithms in the paper's order and with its names, as `###` subsections. Key establishment: parameters → keygen → encrypt/encapsulate → decrypt/decapsulate. Signatures: parameters → keygen → identification protocol → sign → verify, naming the transform used (Fiat–Shamir, …). |
-| **Security Assumptions** | Theory only: the security notion proved (e.g. IND-CPA, sEUF-CMA in the QROM), then one bullet per hardness assumption with its **name**, a precise statement, and whether it is **new** or **borrowed**. A borrowed assumption links to the wiki page of the scheme that introduced it (`…/<scheme>.qmd#security-assumptions`). If that scheme has no page yet, create a draft for it ([§5](#5-adding-a-scheme-page), step 3) and link that. No attack costs, parameter conditions, or implementation remarks: attacks belong in *Progress*, and parameter conditions in *Scheme Design*. |
+| **Security Assumptions** | Theory only: the security notion proved (e.g. IND-CPA, sEUF-CMA in the QROM), then one bullet per hardness assumption with its **name**, a precise statement, and whether it is **new** or **borrowed**. A borrowed assumption links to the wiki page of the scheme that introduced it (`…/<scheme>.qmd#security-assumptions`). If that scheme has no page yet, create a draft for it ([Adding a scheme](#adding-a-scheme), step 3) and link that. No attack costs, parameter conditions, or implementation remarks: attacks belong in *Progress*, and parameter conditions in *Scheme Design*. |
 | **Progress** | As in [§6.6](#66-progress-sections). `TODO` is acceptable. |
 
 - **`TODO`** marks what is still to come: a paragraph `TODO`, or `TODO: …` saying what to write or where to look (`TODO: ePrint 2019/1288.`). It may stand alone in a section not yet written, or beside written paragraphs in any section. No section is left empty: write it, or write `TODO`. The Overview is the one section that must be written.
