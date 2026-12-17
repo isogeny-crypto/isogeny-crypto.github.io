@@ -4,7 +4,10 @@
 
 Source for **[isogeny-crypto.github.io](https://isogeny-crypto.github.io)**. The pages are Markdown; [Pandoc](https://pandoc.org) turns them into a static website, with math as MathML and TikZ diagrams drawn by TeX as SVG. The rest is a thin layer of our own in [`site/`](site/README.md).
 
-**Adding content:** [CONTRIBUTING.md](CONTRIBUTING.md), and [STYLE.md](STYLE.md) for what a page contains. **Maintaining:** [MAINTAINING.md](MAINTAINING.md). This file covers the build.
+- **To add content:** [CONTRIBUTING.md](CONTRIBUTING.md) says how to send a change, and [STYLE.md](STYLE.md) what a page contains.
+- **To maintain the wiki:** [MAINTAINING.md](MAINTAINING.md).
+
+This file covers the build.
 
 ## Principles
 
@@ -41,11 +44,13 @@ The aim is information that stays available and readable for years with little u
 
 | Tool | Version | For |
 |---|---|---|
-| [Pandoc](https://pandoc.org/installing.html) | 3.1.11 or later | the pages, citations, math |
+| [Pandoc](https://pandoc.org/installing.html) | 3.1.3 or later | the pages, citations, math |
 | [Python](https://www.python.org/downloads/) | 3.12 or later | the build, lint and checks (standard library only) |
-| [TeX Live](https://tug.org/texlive/), not MiKTeX | 2022 or later | the diagrams |
+| [TeX Live](https://tug.org/texlive/), not MiKTeX | 2024 or later | the diagrams |
 | [GNU make](https://www.gnu.org/software/make/) | 3.81 or later | the commands below |
-| [Git](https://git-scm.com/downloads) | any | the page credits and dates, from the history |
+| [Git](https://git-scm.com/downloads) | 2.43 or later | the page credits and dates, from the history |
+
+These are the oldest versions the wiki was tried with, not known limits, except TeX Live: until 2023, TeX Live's LuaTeX could let a TeX file run commands ([CVE-2023-32700](https://nvd.nist.gov/vuln/detail/cve-2023-32700)) and reach the network ([CVE-2023-32668](https://nvd.nist.gov/vuln/detail/cve-2023-32668)), so the wiki needs TeX Live 2024 or later. `make build` refuses an older Pandoc, Python or TeX Live.
 
 From TeX Live, the diagrams need the programs `dvilualatex`, `dvisvgm` and `kpsewhich`, and these files:
 
@@ -53,16 +58,15 @@ From TeX Live, the diagrams need the programs `dvilualatex`, `dvisvgm` and `kpse
 - the AMS packages: `amsmath.sty`, `amssymb.sty`;
 - TikZ and its colors: `tikz.sty`, `pgfsys-dvisvgm.def`, `xcolor.sty`;
 - commutative diagrams: `tikz-cd.sty`;
-- Computer Modern's fonts: `cmr10.tfm`;
-- dvips's PostScript headers, which dvisvgm reads for TikZ: `tex.pro`, `texps.pro`, `special.pro`, `color.pro`.
+- Computer Modern's fonts: `cmr10.tfm`.
 
-A full TeX Live has them all. Systems split TeX Live into packages differently, so the line for your system (*Install*) may need one more: `make build` checks for each file first, and names any that is missing.
+A full TeX Live has them all. Systems split TeX Live into packages differently, so the command for your system in *Install* may miss one. `make build` checks for each file first, and names any that is missing.
 
 Maintainers also check the code, with the tools in `DEBIAN_PACKAGES_CODE` in the [Makefile](Makefile); contributors don't need them. On Debian: `sudo apt install black flake8 mypy bandit lua-check yamllint codespell shellcheck`.
 
 ## Install
 
-Each system below gives the line that passed `make test`, and the versions it passed with.
+For each system below: the commands that passed `make test`, and the versions they passed with.
 
 ### Debian
 
@@ -75,8 +79,9 @@ sudo apt install git make pandoc python3 texlive-latex-base texlive-latex-recomm
 
 Tried on Debian 13.5 (2026-12-17), with Pandoc 3.1.11.1, Python 3.13.5, TeX Live 2024, dvisvgm 3.4.4, make 4.4.1 and Git 2.47.3.
 
-- **On Windows,** use Debian in WSL, Windows' own Linux ([Microsoft's guide](https://learn.microsoft.com/en-us/windows/wsl/install)): in PowerShell, run `wsl --install -d Debian`, open *Debian* from the Start menu, choose a user name and password, and run the lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow.
+- **On Windows,** use Debian in WSL, which runs Linux inside Windows. Native Windows isn't supported: the build refuses to run there, because the diagram sandbox needs a Unix system. To set up WSL ([Microsoft's guide](https://learn.microsoft.com/en-us/windows/wsl/install)), run `wsl --install -d Debian` in PowerShell, open *Debian* from the Start menu, choose a user name and password, check the version as above, and run the lines above. Keep the wiki in your Linux home folder (`~`), not under `/mnt/c`, where builds are slow. On native Windows, `make lint` still works.
 - **On a Chromebook,** turn on the Linux development environment ([Google's guide](https://support.google.com/chromebook/answer/9145439)), which is Debian, check its version as above, and run the lines above in its terminal. Managed school or work Chromebooks may have it switched off.
+- **On Ubuntu** 26.04 or later, run the same lines. In WSL, install it with `wsl --install -d Ubuntu-26.04`. Ubuntu 24.04's TeX Live (2023) is older than the wiki accepts: upgrade Ubuntu. Tried on Ubuntu 26.04.1 (2026-12-17) with Pandoc 3.7.0.2, Python 3.14.4, TeX Live 2025, dvisvgm 3.6, make 4.4.1 and Git 2.53.0.
 
 ### Fedora
 
@@ -98,7 +103,7 @@ Tried on openSUSE Tumbleweed 20261102 (2026-12-17), with Pandoc 3.14, Python 3.1
 
 ### Arch Linux
 
-Arch's WSL image runs as `root`, so the line has no `sudo`.
+The line has no `sudo` because it was tried in Arch's WSL image, which runs as `root`. Elsewhere, put `sudo` in front.
 
 ```bash
 pacman -S git make pandoc-cli python texlive-basic texlive-latex texlive-latexrecommended texlive-pictures texlive-bin dvisvgm
@@ -106,9 +111,31 @@ pacman -S git make pandoc-cli python texlive-basic texlive-latex texlive-latexre
 
 Tried on Arch Linux (2026-12-17), with Pandoc 3.11, Python 3.14.10, TeX Live 2026, dvisvgm 3.7, make 4.4.1 and Git 2.56.1.
 
+### macOS
+
+Install [Homebrew](https://brew.sh) first. macOS's own `make` works. Tried on Apple Silicon only. There are two routes: the first saves disk space, the second is a single command.
+
+**BasicTeX**, a small TeX Live. The lines below add the two packages it lacks, `tikz-cd` and `dvisvgm`. `path_helper` puts TeX on the PATH of this terminal; new terminals find it by themselves. `sudo` asks for your password.
+
+```bash
+brew install pandoc python git
+brew install --cask basictex
+eval "$(/usr/libexec/path_helper)"
+sudo tlmgr update --self
+sudo tlmgr install tikz-cd dvisvgm
+```
+
+**Homebrew's full TeX Live:** one command, but 2.2 GB to download and 4.6 GB installed.
+
+```bash
+brew install pandoc python git texlive dvisvgm
+```
+
+Both routes passed `make test` on 2026-12-17, on macOS 26.7.3 on GitHub's servers, not a new Mac. That Mac already had Python and Git; on a new one, macOS may first ask to install its command-line tools. They were tried with Ghostscript installed, which the wiki needed then and no longer does. Versions: Pandoc 3.14, Python 3.15.3, TeX Live 2026, dvisvgm 3.6 (BasicTeX) or 3.6.1 (Homebrew), macOS's make 3.81 and Git 2.56.1.
+
 ### Other systems
 
-Install the tools in *Requirements* with your package manager, or from their official pages, linked there. Package names differ between systems: to find the package that holds one of the files listed in *Requirements*, search for the file, as in `dnf provides '*/tikz-cd.sty'` on Fedora or `apt-file search tikz-cd.sty` on Debian. [Repology](https://repology.org) lists each tool's package names and versions across systems. If you try one, tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what worked, and it can join this list.
+Install the tools in *Requirements* with your package manager, or from their official pages, linked there. Package names differ between systems: to find the package that holds one of the files listed in *Requirements*, search for the file, as in `dnf provides '*/tikz-cd.sty'` on Fedora, or `apt-file search tikz-cd.sty` on Debian (after `sudo apt install apt-file` and `sudo apt-file update`). [Repology](https://repology.org) lists each tool's package names and versions across systems. If you try one, tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what worked, and it can join this list.
 
 ## Quick start
 
@@ -151,7 +178,7 @@ Set any of them on the command line, for example `make PYTHON=py lint` or `make 
 | `OUT` | `docs` | Where the site is built |
 | `PORT` | `8000` | The port of `make preview` |
 | `ARGS` | (empty) | Arguments for a helper or a check |
-| `MIN_PANDOC`, `MIN_PYTHON`, `MIN_TEXLIVE` | `3.1.11`, `3.12`, `2022` | The oldest versions the build accepts |
+| `MIN_PANDOC`, `MIN_PYTHON`, `MIN_TEXLIVE` | `3.1.3`, `3.12`, `2024` | The oldest versions the build accepts |
 | `PAGE_TIME_LIMIT` | `60` | Seconds one page's build may take before it is stopped |
 | `DEBIAN_IMAGE`, `DEBIAN_PACKAGES`, `DEBIAN_PACKAGES_CODE` | see the Makefile | CI's platform: the Debian 13 image, pinned by digest, and its packages; the workflows hold copies, which `make test` checks |
 | `BLACK`, `FLAKE8`, `MYPY`, `BANDIT`, `LUACHECK`, `YAMLLINT`, `CODESPELL`, `BIOME`, `ACTIONLINT`, `ZIZMOR`, `SHELLCHECK` | the tools' names | The code checks, for one installed elsewhere |
@@ -175,15 +202,12 @@ Generated, not committed: `docs/` (the site), `.tikz-cache/` (diagrams), `.cache
 
 ## How a build works
 
-```
-make build → site/build.py
-├─ check the tools and their versions
-├─ each page: pandoc with site/template.html and the Lua filters in site/filters/
-│    maths → schemes → tikz → discs → links → refs → layout, then citeproc and biblinks
-├─ any Pandoc warning stops the build
-├─ search.json (one entry per section), sitemap.xml, robots.txt
-└─ copy site/css/, site/js/ and site/fonts/
-```
+`make build` runs `site/build.py`, which:
+
+1. checks the tools, their versions, and the TeX files the diagrams need;
+2. converts each page with Pandoc, `site/template.html` and the Lua filters in `site/filters/`, in this order: `maths`, `schemes`, `tikz`, `discs`, `links`, `refs` and `layout`, then citeproc and `biblinks`. Any Pandoc warning stops the build;
+3. writes `search.json` (one entry per section), `sitemap.xml` and `robots.txt`;
+4. copies `site/css/`, `site/js/` and `site/fonts/`.
 
 Each page's credits and its *Modified* date come from git history. What each filter does is at the top of its file.
 
@@ -193,9 +217,9 @@ Each page's credits and its *Modified* date come from git history. What each fil
 
 Three workflows in `.github/workflows/`, each running in the pinned Debian container. Each file opens by saying what it does.
 
-- `build.yml`: on every push and pull request, `make test`, with the result on the run's Summary page (what to fix first, each problem also an annotation: `site/tools/github_summary.py`); publishes `main` to the live site, and every push in a fork to that fork's Pages site, its preview.
-- `authorship.yml`: every change has one human author.
-- `links.yml`: once a month, opens an issue if a link that leaves the wiki is dead.
+- `build.yml` runs `make test` on every push and pull request. The run's Summary page lists what to fix first, and each problem is also an annotation (`site/tools/github_summary.py`). A push to `main` publishes the live site; a push in a fork publishes that fork's preview on its own Pages site.
+- `authorship.yml` checks that every change has one human author.
+- `links.yml` checks once a month that the links leaving the wiki still work, and opens an issue if one is dead.
 
 GitHub settings: [MAINTAINING.md](MAINTAINING.md#repository-settings).
 
@@ -206,6 +230,7 @@ GitHub settings: [MAINTAINING.md](MAINTAINING.md#repository-settings).
 | The build says a tool is missing or too old | The message names the tool and where to get it. If it is installed under another name or path, tell make: `make LATEX=/path/to/dvilualatex build`. |
 | A lint error | The message names the file, the rule, and the section of the guide to read. For `references.bib` layout: `make format`. |
 | A diagram fails | The message names the page, the diagram and the TeX error, with the line it points at. |
+| TeX Live ignores a setting of yours, such as `TEXINPUTS` | LaTeX and dvisvgm get only the environment variables listed in `TOOL_ENVIRONMENT` (`site/build.py`): the path, home folder, locale, temporary folder, library paths, `LATEX`, `DVISVGM` and the `TEXMF…` variables. Everything else, such as a token, is withheld, so that a diagram can't read it. Put your files in a tree that a `TEXMF…` variable names instead, such as `TEXMFHOME` (`kpsewhich -var-value TEXMFHOME` shows where it is). |
 | The link check fails | The message names the page and the link. Usually a heading was renamed. |
 | Search says it is unavailable | Open the site through `make preview`, not from the files: browsers don't let a page opened from disk load `search.json`. |
 

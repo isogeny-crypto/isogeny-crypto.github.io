@@ -264,6 +264,8 @@ def check_css(site: Path) -> list[str]:
 def main() -> None:
     site = Path(sys.argv[1]) if len(sys.argv) > 1 else wiki.ROOT / "docs"
     count, problems = check(site)
+    if not count:  # no site: its one problem says so, and there are no links
+        sys.exit(show(problems))
     if problems:
         print(show(problems) + "\n")
     print(f"check_links: {count} pages, {len(problems)} broken internal link(s).")

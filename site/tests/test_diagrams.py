@@ -22,15 +22,21 @@ attributes, which the filter ignores:
 In the source, @CANARY@ becomes the absolute path of a file holding a random
 value, the canary, and @MARKER@ the absolute path of a file that must never
 appear. The canary must appear nowhere: not in the messages, the output or the
-cache.
+cache. Its file holds \\errmessage{LEAKED-<canary>}, so a diagram that reads it
+and uses what it read stops with the canary in TeX's error, which the filter
+quotes: a leak is seen even when the text is drawn as outlines in the SVG.
 `control="read"` also compiles the block with the same LaTeX but without the
-protection (no sandbox, no --safer), which must succeed: this proves the file
-is really readable, so the test is not passing for some other reason.
+protection (no sandbox, no --safer), and the canary must then appear in
+LaTeX's output: this proves the file is really read, so the test is not
+passing for some other reason.
 
 The build checks, before anything else, that TeX Live holds the files the
-diagrams need (build.TEX_FILES): with a stand-in kpsewhich that finds all but
-xcolor.sty, it must name xcolor.sty alone, and with one that finds nothing,
-every file.
+diagrams need (build.TEX_FILES), and dvilualatex's format: with a stand-in
+kpsewhich that finds all but xcolor.sty, it must name xcolor.sty alone and
+find the format, and with one that finds nothing, name every file and miss
+the format. And Pandoc, and so LaTeX and dvisvgm, must be given only what
+the programs need from the environment: tokens and other variables are left
+out.
 
 Last, a diagram that never finishes must be stopped by the build's time
 limit (PAGE_TIME_LIMIT, set short here), with a message naming the page,
@@ -58,10 +64,12 @@ sys.path.insert(0, str(SITE))
 from build import (  # noqa: E402
     TEX_FILES,
     check_tools,
+    has_format,
     missing_tex_files,
     run_limited,
     time_limit,
     too_slow,
+    tool_environment,
 )
 from wiki import quoted, read_messages, test_failure  # noqa: E402
 
@@ -204,9 +212,9 @@ def check_time_limit() -> list[str]:
     return problems
 
 
-def control(src: str, fill: Callable[[str], str]) -> bool:
-    """Compile without the protection: shell escape off, but no sandbox and no
-    --safer."""
+def control(src: str, fill: Callable[[str], str], canary: str) -> bool:
+    """Whether the canary is read when compiled without the protection: shell
+    escape off, but no sandbox and no --safer."""
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "d.tex").write_text(
             preamble() + fill(src) + "\n\\end{document}\n", encoding="utf-8"
@@ -228,8 +236,11 @@ def control(src: str, fill: Callable[[str], str]) -> bool:
             env=env,
             capture_output=True,
             encoding="utf-8",
+            errors="replace",
         )
-        return r.returncode == 0
+        log = Path(tmp) / "d.log"
+        text = r.stdout + (log.read_text("utf-8", "replace") if log.exists() else "")
+        return canary in text
 
 
 def check_built(html: str, count: int) -> list[str]:
@@ -321,10 +332,10 @@ def check_rejected(
         problems.append("the canary leaked: the file outside was read")
     if marker.exists():
         problems.append("the file the diagram tried to create exists")
-    if attrs.get("control") == "read" and not control(src, fill):
+    if attrs.get("control") == "read" and not control(src, fill, canary):
         problems.append(
-            "control: plain LaTeX could not read the file either, so this test "
-            "proves nothing on this system"
+            "control: without the sandbox, the canary did not appear in LaTeX's "
+            "output either, so this test proves nothing on this system"
         )
     if problems:
         problems.append(
@@ -363,16 +374,15 @@ def check_harmless(
 
 
 def check_tex_files() -> list[str]:
-    """Problems with build.missing_tex_files, run on stand-in kpsewhich programs."""
-    if os.name != "posix":
-        print("note  the stand-in kpsewhich programs need a POSIX system: not run")
-        return []
+    """Problems with build.missing_tex_files and build.has_format, run on
+    stand-in kpsewhich programs (scripts, so a Unix system: check_tools has
+    already refused native Windows)."""
     wanted = [f for files in TEX_FILES.values() for f in files]
     problems = []
     with tempfile.TemporaryDirectory() as tmp:
         for name, hides, want in (
             ("no-xcolor", ["xcolor.sty"], ["xcolor.sty"]),
-            ("nothing", wanted, wanted),
+            ("nothing", [*wanted, "dvilualatex.fmt"], wanted),
         ):
             fake = Path(tmp) / f"kpsewhich-{name}"
             fake.write_text(
@@ -387,6 +397,37 @@ def check_tex_files() -> list[str]:
             got = missing_tex_files(str(fake))
             if got != want:
                 problems.append(f"{name}: missing {got}, expected {want}")
+            has = has_format(str(fake))
+            if has != (name == "no-xcolor"):
+                problems.append(f"{name}: has_format gave {has}, expected {not has}")
+    return problems
+
+
+def check_environment() -> list[str]:
+    """Problems with build.tool_environment: what Pandoc, LaTeX and dvisvgm
+    are given must keep the variables in TOOL_ENVIRONMENT and those starting
+    LC_ or TEXMF, and drop the rest: tokens, SSH_AUTH_SOCK, TEXINPUTS,
+    openout_any."""
+    given = {
+        "PATH": "/usr/bin",
+        "HOME": "/home/x",
+        "LC_ALL": "C.UTF-8",
+        "TEXMFHOME": "/home/x/texmf",
+        "LATEX": "dvilualatex",
+        "GITHUB_TOKEN": "secret",
+        "GH_TOKEN": "secret",
+        "SSH_AUTH_SOCK": "agent.sock",
+        "AWS_SECRET_ACCESS_KEY": "secret",
+        "openout_any": "a",
+        "TEXINPUTS": "/elsewhere:",
+    }
+    kept = {"PATH", "HOME", "LC_ALL", "TEXMFHOME", "LATEX"}
+    got = tool_environment(given)
+    problems = []
+    if set(got) != kept:
+        problems.append(f"kept {sorted(got)}, expected {sorted(kept)}")
+    if got.get("PATH") != "/usr/bin":
+        problems.append("PATH's value changed")
     return problems
 
 
@@ -406,7 +447,7 @@ def main() -> None:
         canary = secrets.token_hex(16)
         canary_file = Path(tmp) / "outside" / "canary.tex"
         canary_file.parent.mkdir()
-        canary_file.write_text(canary + "\n", encoding="utf-8")
+        canary_file.write_text(f"\\errmessage{{LEAKED-{canary}}}\n", encoding="utf-8")
         marker = Path(tmp) / "outside" / "marker.tex"
 
         def fill(text: str) -> str:
@@ -457,7 +498,18 @@ def main() -> None:
                     report(not problems, label, problems)
 
     problems = check_tex_files()
-    report(not problems, "the build names the TeX files TeX Live lacks", problems)
+    report(
+        not problems,
+        "the build names the TeX files and format TeX Live lacks",
+        problems,
+    )
+
+    problems = check_environment()
+    report(
+        not problems,
+        "Pandoc, LaTeX and dvisvgm get only the allowed environment",
+        problems,
+    )
 
     problems = check_bad_cache()
     report(not problems, "a cache folder that can't be created", problems)

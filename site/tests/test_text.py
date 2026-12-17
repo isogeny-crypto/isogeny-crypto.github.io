@@ -11,9 +11,15 @@ symbols, tabs in the Makefile). Then the check runs on a copy of a small git
 repository holding a hidden character, which must fail, and on the wiki itself,
 which must pass.
 
+Last, the Python version guard: wiki.py stops a Python too old for the wiki
+with a plain message, before its first type hint (which an old Python can't
+evaluate), so every script must import one of the wiki's modules before it
+defines anything. Each rule has a broken case that must be caught.
+
 Python standard library only. Written from scratch for the wiki.
 """
 
+import ast
 import os
 import subprocess
 import sys
@@ -29,7 +35,7 @@ from check_text import (  # noqa: E402
     check_layout,
     tracked,
 )
-from wiki import GIT, read_messages, test_failure  # noqa: E402
+from wiki import GIT, Problem, message, read_messages, test_failure  # noqa: E402
 
 TEST = "site/tests/test_text.py"
 
@@ -131,6 +137,64 @@ def name_not_utf8() -> list[str] | None:
         return check(root, tracked(root), code=False)
 
 
+SCRIPTS = ("site/build.py", "site/tools/*.py", "site/tests/*.py")
+DEFINES = (ast.FunctionDef, ast.ClassDef, ast.AnnAssign)
+
+
+def guard_problems(sources: dict[str, str]) -> list[str]:
+    """Where the Python version guard wouldn't run first, for {path: source}."""
+    local = {Path(p).stem for p in sources}
+    found = []
+    for path, text in sorted(sources.items()):
+        body = ast.parse(text).body
+        defines = [n for n, node in enumerate(body) if isinstance(node, DEFINES)]
+        first = defines[0] if defines else len(body)
+        if path.endswith("site/tools/wiki.py"):
+            guard = [
+                n
+                for n, node in enumerate(body)
+                if isinstance(node, ast.If) and "version_info" in ast.unparse(node.test)
+            ]
+            if not guard or guard[0] > first:
+                found.append(
+                    message(
+                        path,
+                        Problem(
+                            "the Python version guard comes after the first "
+                            "definition, so an old Python fails before reaching it.",
+                            "move the guard above every function, class and type hint.",
+                        ),
+                    )
+                )
+            continue
+        imports = [
+            n
+            for n, node in enumerate(body)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            and any(
+                name.split(".")[0] in local
+                for name in (
+                    [a.name for a in node.names]
+                    if isinstance(node, ast.Import)
+                    else [node.module or ""]
+                )
+            )
+        ]
+        if not imports or imports[0] > first:
+            found.append(
+                message(
+                    path,
+                    Problem(
+                        "the script defines something before it imports the wiki's "
+                        "modules, so an old Python stops with a traceback before "
+                        "wiki.py's guard runs.",
+                        "import wiki (or build) at the top, before any definition.",
+                    ),
+                )
+            )
+    return found
+
+
 def main() -> None:
     failed = 0
     for label, text, expected in CHARACTERS:
@@ -170,6 +234,29 @@ def main() -> None:
             [] if run.returncode == 0 else run.stdout.splitlines(),
             None,
         )
+    sources = {
+        p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
+        for pattern in SCRIPTS
+        for p in sorted(ROOT.glob(pattern))
+    }
+    failed += not report(
+        "the Python version guard runs first", guard_problems(sources), None
+    )
+    early = dict(sources)
+    early["site/tools/early.py"] = "def f() -> str | None: ...\nimport wiki\n"
+    failed += not report(
+        "control: a script that defines before importing",
+        guard_problems(early),
+        "site/tools/early.py:",
+    )
+    late = dict(sources)
+    wiki = late["site/tools/wiki.py"]
+    late["site/tools/wiki.py"] = "def g() -> int: ...\n" + wiki
+    failed += not report(
+        "control: the guard after a definition",
+        guard_problems(late),
+        "the Python version guard comes after",
+    )
     print(f"test_text: {'all passed' if not failed else f'{failed} failed'}.")
     sys.exit(1 if failed else 0)
 

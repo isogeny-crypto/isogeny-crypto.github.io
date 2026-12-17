@@ -46,10 +46,80 @@ local LATEX_ARGS = {
 -- --verbosity=3: errors and warnings only. The optimizer's collapse-groups
 -- module is left out: with --no-fonts it drops the color of text colored
 -- inside maths ({\color{teal} E_A}) in dvisvgm 3.4.4 (Debian 13).
+-- --no-specials=ps: dvisvgm hands PostScript to Ghostscript without
+-- Ghostscript's safe mode, where it could read and write any file and run
+-- commands, so dvisvgm processes none, not even LaTeX's own PostScript header
+-- (the drawings are the same without it). Only "ps" is named: with four or
+-- more handlers in the list, dvisvgm 3.4.4 still ran PostScript.
 local DVISVGM_ARGS = {
   "--no-fonts", "--bbox=min", "--exact-bbox", "--optimize=all,-collapse-groups",
-  "--verbosity=3",
+  "--verbosity=3", "--no-specials=ps",
 }
+
+-- The \special commands a diagram's DVI may hold: those TikZ's driver and
+-- LaTeX write. Any other is refused before dvisvgm runs: dvisvgm's handlers
+-- read files (images, PDF font maps) and run PostScript (above). A second
+-- layer: should dvisvgm ever process PostScript, a diagram still can't send it.
+local ALLOWED_SPECIALS = {
+  "^dvisvgm:raw ", "^dvisvgm:raw$", "^dvisvgm:bbox ", "^color push ", "^color pop$",
+  "^papersize=", "^header=l3backend%-dvips%.pro$",
+}
+
+-- Bytes that follow each DVI command of fixed length (TeX: The Program, part
+-- 31): characters, rules, page starts and ends, moves and font changes.
+local DVI_SKIP = { [132] = 8, [137] = 8, [138] = 0, [139] = 44, [140] = 0,
+  [141] = 0, [142] = 0, [147] = 0, [152] = 0, [161] = 0, [166] = 0 }
+for op = 0, 127 do DVI_SKIP[op] = 0 end
+for op = 171, 234 do DVI_SKIP[op] = 0 end
+for k = 1, 4 do
+  for _, first in ipairs({ 128, 133, 143, 148, 153, 157, 162, 167, 235 }) do
+    DVI_SKIP[first + k - 1] = k
+  end
+end
+
+-- Each \special in a DVI file, found by walking its commands; nil if the file
+-- isn't DVI as TeX writes it.
+local function dvi_specials(dvi)
+  local found, i = {}, 1
+  while i <= #dvi do
+    local op = dvi:byte(i)
+    i = i + 1
+    if DVI_SKIP[op] then
+      i = i + DVI_SKIP[op]
+    elseif op >= 239 and op <= 242 then -- xxx1..4: a special
+      local len
+      len, i = string.unpack(">I" .. (op - 238), dvi, i)
+      found[#found + 1] = dvi:sub(i, i + len - 1)
+      i = i + len
+    elseif op >= 243 and op <= 246 then -- fnt_def1..4
+      i = i + (op - 242) + 12
+      i = i + 2 + dvi:byte(i) + dvi:byte(i + 1)
+    elseif op == 247 then -- pre
+      i = i + 13
+      i = i + 1 + dvi:byte(i)
+    elseif op == 248 then -- post: no page follows
+      return found
+    else
+      return nil
+    end
+  end
+  return nil
+end
+
+-- The first \special that ALLOWED_SPECIALS doesn't allow, or nil.
+local function refused_special(specials)
+  for _, s in ipairs(specials) do
+    local allowed = false
+    for _, pattern in ipairs(ALLOWED_SPECIALS) do
+      if s:find(pattern) then
+        allowed = true
+        break
+      end
+    end
+    if not allowed then return s end
+  end
+  return nil
+end
 
 -- The preamble of every diagram. Its \definecolor lines are the wiki's
 -- palette: the same colors as --blue and the others in site/css/style.css,
@@ -460,6 +530,20 @@ local function render(src)
         return nil,
           "the diagram tries to run a command (\\write18), which diagrams may not do.",
           "remove the command: a diagram draws with TikZ only."
+      end
+      local read_ok, specials = pcall(dvi_specials, read("d.dvi") or "")
+      if not read_ok or not specials then
+        return nil, "LaTeX wrote a DVI file the build can't read.",
+          "draw the diagram with plain TikZ commands; if it still fails, ask in the "
+            .. "pull request."
+      end
+      local special = refused_special(specials)
+      if special then
+        return nil,
+          "the diagram writes a \\special that diagrams may not use: "
+            .. special:sub(1, 60) .. ".",
+          "remove it: a diagram draws with TikZ only, and the \\special commands "
+            .. "TikZ writes are allowed."
       end
       args = { table.unpack(DVISVGM_ARGS) }
       for _, a in ipairs({ "-o", "d.svg", "d.dvi" }) do args[#args + 1] = a end

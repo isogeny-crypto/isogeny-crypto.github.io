@@ -40,6 +40,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urldefrag, urlsplit
 
+from wiki import ROOT, Problem, message, show, source_of
+
 # A link's verdict, "ok", "dead" or "unchecked", and the reason.
 Result = tuple[str, str]
 
@@ -79,8 +81,6 @@ class Links(HTMLParser):
 
 def external_links(site: Path) -> dict[str, list[str]]:
     """{url: [the source of each page it is on]}."""
-    from wiki import source_of
-
     found: defaultdict[str, list[str]] = defaultdict(list)
     for page in sorted(Path(site).rglob("*.html")):
         parser = Links()
@@ -181,8 +181,6 @@ def check(
 def report(links: dict[str, list[str]], results: dict[str, Result]) -> tuple[str, bool]:
     """The report (the link job's issue): each link as a message on each place
     that has it, dead ones as errors, those not checked as warnings."""
-    from wiki import Problem, message, show
-
     dead = sorted(u for u, (v, _) in results.items() if v == "dead")
     unchecked = sorted(u for u, (v, _) in results.items() if v == "unchecked")
     lines = [
@@ -218,15 +216,11 @@ def report(links: dict[str, list[str]], results: dict[str, Result]) -> tuple[str
 
 
 def main() -> None:
-    from wiki import ROOT
-
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("site", nargs="?", default=str(ROOT / "docs"))
     ap.add_argument("--report", help="also write the report to this file")
     args = ap.parse_args()
     if not (Path(args.site) / "index.html").exists():
-        from wiki import Problem, message
-
         sys.exit(
             message(
                 "check_external",

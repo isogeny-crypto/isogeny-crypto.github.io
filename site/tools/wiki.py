@@ -21,6 +21,7 @@ import http.client
 import json
 import os
 import re
+import sys
 import time
 import unicodedata
 import urllib.error
@@ -30,6 +31,20 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NamedTuple
+
+# Checked before the first type hint, which Python before 3.10 can't evaluate,
+# so that a Python too old for the wiki gets a plain message, not a traceback.
+# Every script imports this module before it defines anything
+# (site/tests/test_text.py checks).
+_NEED = tuple(int(n) for n in os.environ.get("MIN_PYTHON", "3.12").split("."))
+if sys.version_info[: len(_NEED)] < _NEED:
+    sys.exit(
+        "python:\n"
+        f"Error: Python {sys.version.split()[0]} is too old: the wiki needs Python "
+        f"{'.'.join(map(str, _NEED))} or later.\n"
+        "Fix: install a newer Python (https://www.python.org/downloads/), and tell "
+        "make where it is if needed, as in: make PYTHON=/path/to/python3 build."
+    )
 
 # A Crossref record, as its API returns it (JSON).
 Work = dict[str, Any]

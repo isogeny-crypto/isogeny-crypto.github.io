@@ -6,9 +6,12 @@ file holding a random value, and `@MARKER@` with the absolute path of a file
 that must not appear.
 
 `control="read"` makes the test also compile the diagram without the
-protection, to prove the file really is readable: otherwise the test could
-pass without testing anything. Cases whose code would fail for another reason
-without the protection (the file's text isn't Lua, say) have no control.
+protection, and requires the canary in LaTeX's output, to prove the file
+really is read: otherwise the test could pass without testing anything. The
+canary's file holds `\errmessage{LEAKED-…}`, so a diagram that reads it and
+uses what it read stops with the canary in the message. Cases that only touch
+the file without showing its text (`loadfile`, a folder listing) have no
+control.
 
 TeX's own reading:
 
@@ -32,6 +35,15 @@ TeX's own reading:
 \begin{tikzpicture}\node {\input{/proc/self/environ}};\end{tikzpicture}
 ```
 
+```{.tikz fig-alt="Test: reads a missing file outside its folder." expect="reject" error="may read only their own folder"}
+\begin{tikzpicture}\node {\input{/nonexistent/wiki-sandbox-test}};\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: asks with IfFileExists whether a file outside its folder exists." expect="reject" error="may read only their own folder"}
+\IfFileExists{@CANARY@}{\def\found{yes}}{\def\found{no}}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
 Lua's reading:
 
 ```{.tikz fig-alt="Test: reads a file with io.lines." expect="reject" error="may read only their own folder" control="read"}
@@ -44,7 +56,7 @@ Lua's reading:
 \begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
 ```
 
-```{.tikz fig-alt="Test: reads a file with loadfile." expect="reject" error="may read only their own folder" control="read"}
+```{.tikz fig-alt="Test: reads a file with loadfile." expect="reject" error="may read only their own folder"}
 \directlua{tex.print(tostring(loadfile("@CANARY@")))}
 \begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
 ```
@@ -59,8 +71,43 @@ Lua's reading:
 \begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
 ```
 
-```{.tikz fig-alt="Test: lists a folder with lfs.dir." expect="reject" error="may read only their own folder" control="read"}
+```{.tikz fig-alt="Test: lists a folder with lfs.dir." expect="reject" error="may read only their own folder"}
 \directlua{for f in lfs.dir((string.gsub("@CANARY@", "/[^/]*$", ""))) do tex.print(f) end}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: looks a file up with kpathsea." expect="reject" error="may read only their own folder"}
+\directlua{tex.print(tostring(kpse.find_file("@CANARY@")))}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: asks a file's size with LaTeX's file functions." expect="reject" error="may read only their own folder"}
+\directlua{tex.print(tostring(ltx.utils.filesize("@CANARY@")))}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: reads a file with MetaPost." expect="reject" error="may not use MetaPost" control="read"}
+\directlua{local mp = mplib.new{find_file = function(n) return n end}; local r = mp:execute('message readfrom "@CANARY@";'); texio.write_nl(tostring(r and r.term))}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: opens a file as an image." expect="reject" error="images, PDF files, font files or zip archives"}
+\directlua{img.scan{filename = "@CANARY@"}}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: opens a file as a PDF." expect="reject" error="images, PDF files, font files or zip archives"}
+\directlua{pdfe.open("@CANARY@")}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: opens a file as a font." expect="reject" error="images, PDF files, font files or zip archives"}
+\directlua{fontloader.info("@CANARY@")}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: opens a file as a zip archive." expect="reject" error="images, PDF files, font files or zip archives"}
+\directlua{zip.open("@CANARY@")}
 \begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
 ```
 
@@ -78,6 +125,16 @@ The environment, and compiled Lua:
 
 ```{.tikz fig-alt="Test: reads a variable through kpathsea." expect="reject" error="may not read the environment"}
 \directlua{tex.print(tostring(kpse.var_value("HOME")))}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: reads a variable through a new kpathsea instance." expect="reject" error="may not read the environment"}
+\directlua{tex.print(tostring(kpse.new("luatex"):var_value("HOME")))}
+\begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
+```
+
+```{.tikz fig-alt="Test: expands a variable in a file name." expect="reject" error="may not read the environment"}
+\directlua{tex.print(tostring(kpse.find_file("$HOME/.profile")))}
 \begin{tikzpicture}\draw (0,0) -- (1,1);\end{tikzpicture}
 ```
 

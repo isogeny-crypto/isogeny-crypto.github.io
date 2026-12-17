@@ -20,6 +20,10 @@ Run by `site/tests/test_diagrams.py` (`make test-diagrams`).
 ```
 
 ```{.tikz fig-alt="Test: a style element in the defs." expect="reject" error="a <style> element"}
+\tikz\draw (0,0) -- (1,1);\special{dvisvgm:raw <defs><style>path{fill:red}</style></defs>}
+```
+
+```{.tikz fig-alt="Test: a definition through dvisvgm:rawdef." expect="reject" error="special that diagrams may not use"}
 \tikz\draw (0,0) -- (1,1);\special{dvisvgm:rawdef <style>path{fill:red}</style>}
 ```
 

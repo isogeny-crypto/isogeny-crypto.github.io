@@ -116,6 +116,39 @@ TOOLS = [
     ("KPSEWHICH", "kpsewhich", "kpsewhich", "TeX Live"),
     ("GIT", "git", "Git", "Git"),
 ]
+# The environment Pandoc, and through it LaTeX and dvisvgm, are given: what the
+# programs need to run, TeX Live's TEXMF… variables, and the tool paths
+# tikz.lua reads. Everything else stays out, a token for instance, in case the
+# sandbox (site/filters/tikz-sandbox.lua) misses a way to read the
+# environment. That includes kpathsea's other settings, such as TEXINPUTS
+# (README.md, "Troubleshooting"). The checks before the build use it too, so
+# they test what the build will give the tools.
+TOOL_ENVIRONMENT = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LANGUAGE",
+    "TZ",
+    "TMPDIR",
+    "SOURCE_DATE_EPOCH",
+    "LD_LIBRARY_PATH",
+    "DYLD_LIBRARY_PATH",
+    "DYLD_FALLBACK_LIBRARY_PATH",
+    "LATEX",
+    "DVISVGM",
+)
+TOOL_ENVIRONMENT_PREFIXES = ("LC_", "TEXMF")
+
+
+def tool_environment(environ: Mapping[str, str]) -> dict[str, str]:
+    """The part of environ that Pandoc, LaTeX and dvisvgm are given."""
+    return {
+        k: v
+        for k, v in environ.items()
+        if k in TOOL_ENVIRONMENT or k.startswith(TOOL_ENVIRONMENT_PREFIXES)
+    }
+
+
 # The files the diagrams need from TeX Live, by what each is for. README.md,
 # "Requirements", lists the same (site/tests/test_docs.py checks).
 TEX_FILES = {
@@ -124,12 +157,6 @@ TEX_FILES = {
     "TikZ and its colors": ("tikz.sty", "pgfsys-dvisvgm.def", "xcolor.sty"),
     "commutative diagrams": ("tikz-cd.sty",),
     "Computer Modern's fonts": ("cmr10.tfm",),
-    "dvips's PostScript headers, which dvisvgm reads for TikZ": (
-        "tex.pro",
-        "texps.pro",
-        "special.pro",
-        "color.pro",
-    ),
 }
 
 
@@ -164,6 +191,7 @@ def missing_tex_files(kpsewhich: str) -> list[str]:
     try:
         out = subprocess.run(
             [kpsewhich, *wanted],
+            env=tool_environment(os.environ),
             capture_output=True,
             encoding="utf-8",
             errors="replace",
@@ -176,9 +204,37 @@ def missing_tex_files(kpsewhich: str) -> list[str]:
     return [f for f in wanted if f not in found]
 
 
+def has_format(kpsewhich: str, fmt: str = "dvilualatex.fmt") -> bool:
+    """Whether kpsewhich finds dvilualatex.fmt, the format dvilualatex needs,
+    which some systems package separately from the program."""
+    try:
+        out = subprocess.run(
+            [kpsewhich, "-engine=luatex", fmt],
+            env=tool_environment(os.environ),
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+            timeout=60,
+        ).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return any(line.strip().endswith(fmt) for line in out.splitlines())
+
+
 def tex_files_problem() -> Problem | None:
-    """A Problem naming the TeX files the diagrams need and don't find."""
-    missing = missing_tex_files(os.environ.get("KPSEWHICH", "kpsewhich"))
+    """A Problem naming the TeX files the diagrams need and don't find, or the
+    missing dvilualatex format."""
+    kpsewhich = os.environ.get("KPSEWHICH", "kpsewhich")
+    missing = missing_tex_files(kpsewhich)
+    if not missing and not has_format(kpsewhich):
+        return Problem(
+            "TeX Live has dvilualatex but not its format (dvilualatex.fmt), so no "
+            "diagram can be drawn.",
+            "build it with `fmtutil-sys --byfmt dvilualatex` (with sudo if TeX "
+            "Live belongs to the system), or install the package that holds "
+            'dvilualatex.fmt (README.md, "Requirements"), then build again.',
+        )
     if not missing:
         return None
     return Problem(
@@ -214,8 +270,21 @@ def latex_problems(cmd: str, min_texlive: str) -> list[Problem]:
     return []
 
 
+def refuse_native_windows() -> None:
+    """Stop on native Windows, where the diagram sandbox doesn't hold."""
+    if sys.platform == "win32":
+        fail(
+            "build",
+            "native Windows isn't supported: the diagram sandbox needs a Unix "
+            "system, and without it a diagram could read any file on this computer.",
+            'build in WSL (README.md, "Install"). `make lint` still works on native '
+            "Windows.",
+        )
+
+
 def check_tools() -> None:
     """Exit with a plain explanation if a tool is missing or too old."""
+    refuse_native_windows()
     found_need = {
         k: os.environ.get(k)
         for k in ("MIN_PANDOC", "MIN_PYTHON", "MIN_TEXLIVE", "PAGE_TIME_LIMIT")
@@ -307,10 +376,9 @@ def run_limited(
     cwd: Path | None = None,
     env: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str] | None:
-    """Run a program, reading its output as UTF-8; None if it took longer than
-    `limit` seconds, when it is stopped with everything it started (its process
-    group on POSIX, its process tree on Windows, untested)."""
-    posix = os.name == "posix"
+    """Run a program, reading its output as UTF-8; None if it ran longer than
+    `limit` seconds, in which case it is killed with everything it started (its
+    process group)."""
     with subprocess.Popen(
         args,
         stdin=subprocess.PIPE if input is not None else subprocess.DEVNULL,
@@ -319,12 +387,12 @@ def run_limited(
         encoding="utf-8",
         cwd=cwd,
         env=env,
-        start_new_session=posix,
+        start_new_session=True,
     ) as proc:
         try:
             out, err = proc.communicate(input, timeout=limit)
         except subprocess.TimeoutExpired:
-            stop(proc, posix)
+            stop(proc)
             try:
                 proc.communicate(timeout=5)
             except subprocess.TimeoutExpired:
@@ -332,30 +400,15 @@ def run_limited(
             return None
         except BaseException:
             # Ctrl+C doesn't reach the program's own process group.
-            stop(proc, posix)
+            stop(proc)
             raise
     return subprocess.CompletedProcess(args, proc.returncode, out, err)
 
 
-def stop(proc: "subprocess.Popen[str]", posix: bool) -> None:
+def stop(proc: "subprocess.Popen[str]") -> None:
     """Stop a program started by run_limited, and what it started."""
     try:
-        if posix:
-            os.killpg(proc.pid, signal.SIGKILL)
-        else:
-            windows = os.environ.get("SystemRoot", r"C:\Windows")
-            subprocess.run(
-                [
-                    os.path.join(windows, "System32", "taskkill.exe"),
-                    "/F",
-                    "/T",
-                    "/PID",
-                    str(proc.pid),
-                ],
-                capture_output=True,
-                check=False,
-            )
-            proc.kill()
+        os.killpg(proc.pid, signal.SIGKILL)
     except (ProcessLookupError, OSError):
         pass
 
@@ -980,7 +1033,7 @@ def main() -> None:
         encoding="utf-8",
     )
     env = {
-        **os.environ,
+        **tool_environment(os.environ),
         "WIKI_ROOT": str(ROOT),
         "TIKZ_CACHE": str(ROOT / ".tikz-cache"),
     }

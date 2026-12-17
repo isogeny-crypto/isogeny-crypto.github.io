@@ -25,9 +25,13 @@ catch the problem:
   reference elsewhere  a link in the References to a site not allowed
   unused exception  an exception whose link is no longer on its page
 
+Last, run on a folder with no built site, the check must say so and stop,
+without counting its own message as a broken link.
+
 Python standard library only. Written from scratch for the wiki.
 """
 import shutil
+import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
@@ -195,6 +199,20 @@ def main() -> None:
                 )
                 + "\n"
             )
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(
+            [sys.executable, str(TESTS.parent / "tools" / "check_links.py"), tmp],
+            capture_output=True,
+            encoding="utf-8",
+            check=False,
+        )
+    said = r.stdout + r.stderr
+    ok = r.returncode != 0 and "no pages were found" in said
+    ok = ok and "broken internal link" not in said
+    failures += not ok
+    print(f"{'ok  ' if ok else 'FAIL'}  no built site: one message, no link count")
+    if not ok:
+        print(test_failure(TEST, "no built site: the check said:\n" + quoted(said)))
     if failures:
         sys.exit(f"{failures} link test(s) failed.")
     print("all link tests passed")

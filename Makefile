@@ -66,9 +66,9 @@ SHELLCHECK = shellcheck
 # --- Pins --------------------------------------------------------------------
 
 # Minimum versions; site/build.py checks them before building.
-MIN_PANDOC  = 3.1.11
+MIN_PANDOC  = 3.1.3
 MIN_PYTHON  = 3.12
-MIN_TEXLIVE = 2022
+MIN_TEXLIVE = 2024
 
 # CI's reference platform: Debian 13, pinned by digest (read from Docker Hub
 # on 2026-12-14), and the Debian packages that make up the toolchain. Changed
