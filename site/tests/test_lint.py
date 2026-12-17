@@ -13,12 +13,16 @@ shows the rule doesn't catch good pages:
   control           the copy unchanged passes
   draft             a page with `draft:` in its frontmatter fails
   empty section     a section with nothing in it fails
-  TODO and text     a section that starts with TODO but holds other text fails
   TODO hints        a section of TODO paragraphs ("TODO", "TODO: ...") passes
+  TODO and text     a section of written and TODO paragraphs, in either
+                    order, passes
   Overview TODO     an Overview that is still TODO fails
   Overview cite     an Overview that cites nothing fails
-  Progress prose    a written Progress that is not a bullet list fails
+  Overview TODO cite  an Overview citing its paper only in a TODO line fails
+  Progress prose    a Progress paragraph that is neither a bullet nor TODO fails
   Progress bullets  a Progress of bullets, wrapped and nested, passes
+  Progress TODO     a Progress of bullets and TODO reminders, in either
+                    order, passes
   bib layout        a badly laid out entry fails, and is printed as it should be written
   new page          a page fresh from `make new-page` fails on its subtitle and Overview
   new page written  the same page passes once they are written
@@ -265,13 +269,6 @@ CASES: list[tuple[str, Change, list[str] | None]] = [
         ["the section 'Security Assumptions' is empty"],
     ),
     (
-        "TODO and text",
-        lambda r: edit(
-            r, PAGE, section("Scheme Design", "TODO\n\nThe public parameters are ...")
-        ),
-        ["the section 'Scheme Design' starts with TODO"],
-    ),
-    (
         "TODO hints",
         lambda r: edit(
             r,
@@ -284,6 +281,19 @@ CASES: list[tuple[str, Change, list[str] | None]] = [
         [],
     ),
     (
+        "TODO and text",
+        lambda r: edit(
+            r,
+            PAGE,
+            section(
+                "Scheme Design",
+                "TODO: the parameters.\n\nKey generation is ...\n\n"
+                "TODO: decapsulation.",
+            ),
+        ),
+        [],
+    ),
+    (
         "Overview TODO",
         lambda r: edit(r, PAGE, section("Overview", "TODO")),
         ["the Overview is still TODO"],
@@ -291,6 +301,15 @@ CASES: list[tuple[str, Change, list[str] | None]] = [
     (
         "Overview cite",
         lambda r: edit(r, PAGE, section("Overview", "An overview that cites nothing.")),
+        ["the Overview doesn't cite the paper"],
+    ),
+    (
+        "Overview TODO cite",
+        lambda r: edit(
+            r,
+            PAGE,
+            section("Overview", "An overview.\n\nTODO: compare with [@csidh]."),
+        ),
         ["the Overview doesn't cite the paper"],
     ),
     (
@@ -310,6 +329,20 @@ CASES: list[tuple[str, Change, list[str] | None]] = [
                 "- **2022**: a [result](https://sike.org/),\n  wrapped.\n\n"
                 "  More on it.\n\n"
                 "* **2023**: another.\n    - a detail.",
+            ),
+        ),
+        [],
+    ),
+    (
+        "Progress TODO",
+        lambda r: edit(
+            r,
+            PAGE,
+            section(
+                "Progress",
+                "TODO: ePrint 2016/413.\n\n"
+                "- **2022**: an [attack](https://sike.org/).\n\n"
+                "TODO: ePrint 2023/779.",
             ),
         ),
         [],

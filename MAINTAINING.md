@@ -53,9 +53,9 @@ Temporary: the route from today's site to opening the wiki to public contributio
 - [x] 8. Portability and maintainability
 - [x] 9. Switch over
 - [x] 10a. Threat model and code audit
-- [ ] 10b. Browser trial
-- [ ] 11. Documentation
-- [ ] 12. Fresh local trial
+- [x] 10b. Browser trial
+- [ ] 11a. Local route, written in a fresh local trial
+- [ ] 11b. Documentation
 - [ ] 13. Launch
 
 ### How each step is worked
@@ -195,8 +195,8 @@ Agreed on 2026-12-14. Change one only by agreement, and record the change here.
 
 - **Full launch:** corrections, *Progress* entries, new pages, new schemes, and any other improvement.
   - *Why:* there is plenty of open work. 50 listed schemes have no page, and every *Progress* section is `TODO`.
-- **Two routes, offered as options** (changed 2026-12-16, in step 10b: a local setup was recommended for pages and diagrams). The guides list what each gives, without saying which is better: the browser needs nothing installed but each preview takes minutes; a local setup takes an install, then previews in seconds.
-  - *Why:* the browser needs no installation but gives slow feedback. Once installed, the local setup is faster for long pages and diagrams. Neither is easier for everything.
+- **Two routes, the local one the main one** (changed 2026-12-17, in step 10b; at first offered as equal options). The guides focus on the local setup, for writing a page or a whole section and for review; the browser is for small changes, fixing an error or adding a *Progress* entry, through *Edit this page*, or *Report an issue*. Contributors use whatever system they're comfortable with; only Debian is tested.
+  - *Why:* the browser trial showed each preview takes minutes and review isn't possible online, so writing a page there is impractical. The browser suits readers who spot something and fix or report it, and a fix credits them.
 - **Everyone works from a fork.** A first-time contributor's first CI run waits for a maintainer's approval (repository setting `first_time_contributors`).
   - *Why:* no write access to manage. The approval guards CI minutes against throwaway accounts.
 - **Previews** are the contributor's own fork Pages site, which needs one-time setup: enable Actions and Pages in the fork. There is no zip artifact. (Changed in step 10b: previews are the contributor's own check, and the PR template no longer asks for the link; maintainers review locally, *Reviewing a PR*.)
@@ -205,9 +205,9 @@ Agreed on 2026-12-14. Change one only by agreement, and record the change here.
   - *Why:* claims add a step and need stale ones chased up. Projects like SageMath discuss bigger changes in an issue instead.
 - **Bookkeeping** (`schemes.yml`, `references.bib`, creating a page file) is done by the contributor, or by a maintainer on request. Lint prints a badly formatted bibliography entry exactly as it should be written.
   - *Why:* willing contributors aren't blocked, and others needn't learn it. The printed entry makes layout errors fixable from the browser.
-- **No page drafts.** `draft:` is removed, and the three empty draft files are deleted. A page needs at least its Overview; a section not yet written reads exactly `TODO`.
+- **No page drafts.** `draft:` is removed, and the three empty draft files are deleted. A page needs at least its Overview; a section not yet written reads exactly `TODO`. (Refined in step 5, and changed in step 10b: `TODO` may stand beside written text.)
   - *Why:* a wiki page is never complete. What matters is that what's there is verified and follows the style.
-- ***Progress*** holds bullets only, and anyone may add one.
+- ***Progress*** holds bullets only, and anyone may add one. (Changed in step 10b: `TODO` lines may stand beside them.)
   - *Why:* there is no completeness bar. A breaking attack must still be listed.
 - **Authorship:**
   - Only humans are authors. CI rejects any `Co-authored-by` line, any "Generated with" line, and bot authors, in PR commits, PR titles and descriptions, and pushes to `main`.
@@ -449,10 +449,10 @@ Fallback: a pinned copy of MathJax shipped with the site, if the maintainer judg
 **Done when:** `make test` passes, and each new lint rule has a failing test case.
 
 **Decided for step 5** (approved 2026-12-15):
-- **A section not yet written holds only paragraphs that start with TODO:** `TODO`, or `TODO: …` saying what to write or where to look (for example `TODO: ePrint 2019/1288.`). The same rule applies to every section. This refines *No page drafts*' "reads exactly `TODO`".
+- **A section not yet written holds only paragraphs that start with TODO:** `TODO`, or `TODO: …` saying what to write or where to look (for example `TODO: ePrint 2019/1288.`). The same rule applies to every section. This refines *No page drafts*' "reads exactly `TODO`". (Changed in step 10b, *TODO is a marker, not all or nothing*: `TODO` paragraphs may stand beside written ones.)
   - *Why:* the hints on 14 *Progress* sections stay as they are, and they point new contributors to the right papers. Readers see them too, which suits a wiki.
 - **The Overview is required:** it may not be `TODO`, and it must cite the scheme's paper. An empty section is an error: write it, or write `TODO`.
-- **A written *Progress* holds bullets only** (`-`, `*` or `+`; wrapped lines and nested bullets are fine). Lint checks the structure only, not the bullet's wording, which reviewers check.
+- **A written *Progress* holds bullets only** (`-`, `*` or `+`; wrapped lines and nested bullets are fine; changed in step 10b: and `TODO` paragraphs). Lint checks the structure only, not the bullet's wording, which reviewers check.
   - *Why:* this enforces the decision *Progress holds bullets only*. No page had bullets yet, so nothing breaks.
 - **`draft:` is gone.** Every page is published as it stands. Lint rejects a `draft:` field, so a page copied from old instructions isn't published without anyone noticing.
 - **New pages start with TODO lines saying what to write** (`site/templates/`). Lint fails on a new page until its subtitle and Overview are written; the other sections may keep their TODO.
@@ -835,15 +835,18 @@ The maintainer, as these audits assume: someone with experience, who knows the p
 
 **Status for the next session** (2026-12-17; update it as work goes on):
 - **Step 10a is done:** parts 0 and 1 (`d9b4352`, `0762fc6`, `d2609ff`), part 2 (`5023727`), parts 3 and 4 (`8fbd61c`); CI green on each; ticked in *Progress*.
-- **Step 10b is in progress.** Everything so far is pushed (up to `4ba357b`, 2026-12-17). Done:
+- **Step 10b is done** (2026-12-17). Everything before its last part is pushed (up to `33787cb`, 2026-12-17). Done:
   - CONTRIBUTING.md's *In the browser*, rewritten screen by screen with the maintainer from a fresh fork: *One-time setup*, *Make a change*, *Check your preview*, *If something goes wrong*, *Open a pull request*, *Review and merge*, *Before your next change*. No horizontal arrows are left in it.
   - Trial card steps 1 to 8: the deploy test, the failing build, the authorship test, and pull request #1 (the home-page text), reviewed locally, squash-merged and live.
   - Every message our tools write says where, Error and Fix, parts A and B (*Messages say Error and Fix*, below); the run's Summary page and annotations (`site/tools/github_summary.py`).
   - Recorded below: *Found in the trial, and decided* (options, not requirements; no arrows; organized by task; review is local, previews the contributor's own; no claim of accessibility, the subtitle stays).
-- **Next, in a new session, still step 10b:**
-  1. Write the two recipes still missing from *In the browser*, *Add a Progress entry* and *Write a new page* (approved: *In the browser is organized by task*), screen by screen with the maintainer, as the rest was: the maintainer sends a screenshot of each page; steps say what to do, not what the page looks like. The maintainer's fork is `gkorpal/isogeny-crypto.github.io`, synced with `main`; its branch `gkorpal-patch-2` is spent and can be deleted.
-  2. Then 10b's *Done when* holds: the maintainer ticks 10b in *Progress*, and step 11 starts.
-- **Not done in 10b, left for a colleague's trial or a later session:** Edge's console and the page from disk; NVDA, VoiceOver, JAWS and the rest of the *Accessibility checklist (manual)*; what *Edit this page* shows someone without write access or a fork; the wait for a first-time contributor's checks.
+- **Last part of 10b, done in its session (2026-12-17):** the maintainer decided that the browser is for small changes, and that `TODO` is a marker, not all or nothing (*Found in the trial, and decided*). CONTRIBUTING.md: the local setup is the main route, *Make a change* became *Fix something or add a Progress entry*, and §6.1 and §6.6 say where `TODO` may stand. Lint and its tests follow (`check_sections` in `site/tools/lint.py`, `site/tests/test_lint.py`). No browser recipe for a new page is written.
+- **Closing 10b (approved 2026-12-17):** README.md's fifth principle asks readers to try NVDA, JAWS, VoiceOver and the manual checklist and report; step 11 is split into 11a (the local route, written in a fresh local trial) and 11b (the rest of the documentation), and step 12 is gone; the favicon stays a task for later. *Edit this page* was checked from the maintainer's second account, `t-padma`, with no fork and no write access (*Review is local*, below); step 1 of *Fix something or add a Progress entry* now says that **Fork this repository** makes the fork and opens the editor. 10b is ticked. The account now has a fork, which step 11a can use.
+- **Next:** step 11a, in a new session. CONTRIBUTING.md's §3 to §5 still describe npm and `draft:`.
+- **Not done in 10b:**
+  - Asked of readers, in README.md's fifth principle: NVDA, VoiceOver, JAWS and the rest of the *Accessibility checklist (manual)*.
+  - Left for step 11a, with the maintainer's second account: the wait for a first-time contributor's checks, and a review from a second account.
+  - Not done: opening the page from disk.
 - **Later, a task of its own:** a favicon, so browsers stop getting a 404 for `/favicon.ico`.
 
 *Trial log (step 10b):*
@@ -852,8 +855,9 @@ The maintainer, as these audits assume: someone with experience, who knows the p
 - Part A pushed, and the failing build run again on a new branch, `gkorpal-patch-2` (run 49797253280): the maintainer found *What to fix* and could act on it ("it's clear"). Corrected from what the run's page showed: annotations come below the Summary, not at the top, and their title says only Error or Warning, as GitHub shows the file and line itself.
 - Pull request #1, from `gkorpal-patch-1`, opened with *Contribute*, then *Open pull request* (*Open a pull request* steps 1 and 2 rewritten: two yellow boxes offer *Compare & pull request*, one per branch, so the guide uses *Contribute*; GitHub's suggested title, from the branch's name, is to be replaced). *Build* and *Authorship* passed; *Authorship* reads a pull request from a fork (step 7's open question: yes, run 49799589004). Trial card step 6: "Generated with a tool" added to the description, *Authorship* failed with its message (run 49800412612). Found: the Fix named the wrong buttons (corrected: the description's Edit is under ..., the title has a pencil), and reaching the message took ..., then *View details*.
 - Trial card step 7 done (2026-12-17): the maintainer reviewed pull request #1 locally (*Reviewing a PR*, step 6), commented, added the commit on the same branch, and squash-merged it; *Build*, *Deploy* and *Authorship* passed on `main` (run 49805708897) and the live site shows the new home page. Branch deleted, fork synced (*Sync fork*, then *Update branch*), `git pull` done. Found: the fork's one preview shows the branch built last (so review became local, *Review is local*, above).
-- Browser checks (2026-12-17, the maintainer): in Firefox, the console shows no Content-Security-Policy message; its one error is a 404 for `/favicon.ico`, which the site doesn't have (browsers ask for it): to fix later, a small task of its own. Narrator with Edge struggled with line breaks and didn't read the maths, or much else, well, so README.md's fifth principle says so (*No claim of accessibility*, below). Not done, left for a later session or a colleague: Edge's console, the page from disk, NVDA, VoiceOver, JAWS, and the rest of the *Accessibility checklist (manual)*.
+- Browser checks (2026-12-17, the maintainer): in Firefox, the console shows no Content-Security-Policy message; its one error is a 404 for `/favicon.ico`, which the site doesn't have (browsers ask for it): to fix later, a small task of its own. Narrator with Edge struggled with line breaks and didn't read the maths, or much else, well, so README.md's fifth principle says so (*No claim of accessibility*, below). Edge's console: checked by the maintainer (2026-12-17). Not done: the page from disk. NVDA, VoiceOver, JAWS and the rest of the *Accessibility checklist (manual)* are asked of readers instead (README.md, fifth principle).
 - Part B of the messages written and pushed (2026-12-17, up to `4ba357b`); `make test lint-code` passes. The checks of the built site (HTML, accessibility, layout) name each page's source and say whether its text or the build causes the problem (`wiki.BUILD_FIX`); the maintainer tools (`add-scheme`, whose notes are now warnings, `new-page`, `verify-bib`, `check-external`, whose issue lists each link as a message, and the GitHub tools) and `schemes.lua`'s warnings say what to do; and each test suite prints a failed case as a message on its own file, quoting the checked tool's output indented (`wiki.test_failure`, `wiki.quoted`), so the Summary reads it as one message. Untouched: other programs' output, and argparse's own usage errors.
+- The two recipes left, *Add a Progress entry* and *Write a new page*, were not written (2026-12-17): the maintainer, having made a change in the browser, found a whole page too much there, and a *Progress* entry the same steps as a fix (*The browser is for small changes*). Asked what lint's `TODO` rules were for, they found the all-or-nothing rule overreaching (*TODO is a marker, not all or nothing*).
 
 **10b. Browser trial** (maintainer)
 
@@ -891,7 +895,7 @@ The maintainer also runs the *Accessibility checklist (manual)* below. For scree
 - **Discs name their techniques:** `torsion`, `quaternion` and `group-action` replace `r`, `b` and `g`, which came from the old red, blue and green; the field stays `disc:`, as in `disc: torsion=50 quaternion=50`.
   - `TECHNIQUES` in `site/filters/discs.lua` is the one list: lint and `make add-scheme` take the keys from it (`technique_keys()` in `site/tools/wiki.py`), and the home page's legend is drawn from it (`[]{.disc-legend}`).
   - Adding a technique is a row there, a pattern, a color class in `style.css` and a checkbox in *Propose a scheme*. `make test-colors` checks all four, the form included. The palette has two colors left, `brown` and `purple`; a sixth technique would need a new palette.
-- **The maintainer trials alone** (option a), with a fresh fork (the old one was deleted). Not tested, and so recorded: the wait for a maintainer's approval before a first-time contributor's checks run; *Edit this page* as someone without write access, who GitHub sends to their fork; a review from a second account. A colleague's trial, when one is available, covers them.
+- **The maintainer trials alone** (option a), with a fresh fork (the old one was deleted). Not tested, and so recorded: the wait for a maintainer's approval before a first-time contributor's checks run; *Edit this page* as someone without write access, who GitHub sends to their fork; a review from a second account. A colleague's trial, when one is available, covers them. (*Edit this page* without write access was checked on 2026-12-17 with the maintainer's second account; the other two are left for step 11a.)
 - **Found while writing the guide:** someone with write access to the org's repository, as maintainers have, would change the wiki itself through *Edit this page*. The guide tells them to open the file in their fork instead.
 - **The trial's pull request is real:** the home-page changes from step 11's brief, approved 2026-12-16, and merged, so the trial covers the merge and the live deploy too.
 - **If the authorship check can't read a pull request from a fork** (the open question of step 7), it is fixed in this step: `github_authorship.py` fetches the pull request from GitHub's API by its number, with a test.
@@ -911,17 +915,19 @@ The maintainer also runs the *Accessibility checklist (manual)* below. For scree
 - **Options, not requirements.** The guides suggest ways of working, each with what it gives and what it costs, and contributors choose. Only what is necessary is enforced, by the three merge blockers: *Build*, *Authorship*, and a maintainer's approval. In the pull request form, *Change* and *Source* are asked for (the *Preview link* field was dropped later, when review became local). Its boxes are reminders, which nothing checks: the preview (if there is one), responsibility for every statement, and diagrams' `fig-alt`; the box for the fork's build is dropped, since the pull request's own *Build* check shows it. *Why:* the aim is that knowledgeable people can share what they know with as little friction as possible.
 - **The trial card was mistaken for the guide.** Its step 1 changed a setting that exists only after setup steps 4 and 5, and didn't say so; *One-time setup* itself was clear. *Why it matters:* a trial must test the guide, so the card says only what to test beyond it, after the guide step it follows.
 - **No horizontal arrows in what contributors read** (CONTRIBUTING.md, the `.github` templates, CI and tool messages): a click path is written in words, such as "click **Settings**, then **Pages** in the list on the left". *Why:* the arrow can't be typed, and only readers of software manuals know it means "then". The external-link marker ↗ on the site stays. The *No emoji* decision's "arrows such as → are kept" now holds for maintainers' files only.
-- ***In the browser* is organized by task** (approved): *One-time setup*, then one recipe each for *Fix something on a page*, *Add a Progress entry* and *Write a new page*, start to finish; *Check your preview* and *Open a pull request* are written once and linked from each recipe. *Why:* contributors know the field and should only have to follow their own task; every task matters, from a one-line fix to a page.
+- ***In the browser* is organized by task** (approved; changed 2026-12-17, *The browser is for small changes*, below: one recipe, *Fix something or add a Progress entry*, and no browser recipe for a new page): *One-time setup*, then one recipe each for *Fix something on a page*, *Add a Progress entry* and *Write a new page*, start to finish; *Check your preview* and *Open a pull request* are written once and linked from each recipe. *Why:* contributors know the field and should only have to follow their own task; every task matters, from a one-line fix to a page.
 - **Previews are optional** (changed during the trial, 2026-12-16; at first: for every task). *One-time setup* says what it gives (the contributor's own preview) and what doing without it means, and that it can be skipped: *Edit this page* makes the fork, and the pull request's *Build* check still builds the change. *Why:* seeing the change helps contributors trust it, but six setup steps shouldn't stand in the way of a one-line fix.
 - **No claim of accessibility** (the maintainer, 2026-12-17, after the screen-reader trial). README.md's fifth principle, now *Friendly to every reader*, says we try to make the wiki easy to read for everyone, lists the steps taken, says what isn't there yet (screen readers and the maths), and asks for suggestions, which we work in. *Why:* claim no more than has been checked. The subtitle, "A collaborative, accessible reference ..." (`index.md`, `CITATION.cff`, the repository's About), stays: being collaborative and accessible is the wiki's core goal, which it may state before reaching it (the maintainer, 2026-12-17).
 - **Review is local; previews are the contributor's own** (approved 2026-12-16, in the trial). Maintainers have the local setup and build each pull request on their computer to review it (*Reviewing a PR*, step 6); the pull request form no longer asks for a preview link, and keeps the box "I checked my change on my preview (if I have one)" as a reminder for contributors. *Why:* a fork has one preview site, showing the branch built last, so a link in a pull request is not a stable view of it; a local build always shows exactly the pull request. Previews stay for contributors working online, who see their maths and diagrams there. Rejected: previews per branch, each at its own address (code and a permission for a view only the contributor needs now); dropping previews.
-  - Not yet seen, left for a colleague's trial (someone without write access): what *Edit this page* shows someone with no fork. GitHub's documentation says it offers to fork the repository; the guide says to click **Fork this repository**, to be checked against what GitHub shows.
+  - Seen on 2026-12-17, with the maintainer's second account (no write access, no fork): *Edit this page* shows "You need to fork this repository to propose changes." and a button **Fork this repository**, which makes the fork and opens the editor at once, with no *Create fork* page. The editor's banner says the change goes to a new branch in the fork, and **Commit changes...** opens *Propose changes* with no choice of branch. **Propose changes** made the branch `patch-1` in the fork, not `YOUR-USERNAME-patch-1` as for the maintainer's own fork, and opened *Comparing changes* on the wiki's repository. The guide's step 1 says so, and steps 3 and 4 name the branch `patch-1`. **Create pull request** there opened the form with the commit message, `boo`, as the suggested title (the maintainer's branch, with three commits, got its name, *Gkorpal patch 1*), the template filled in, and a first-time tip on the right; *Open a pull request* step 2 now says both. The form was closed without submitting; the branch `patch-1` stays in `t-padma`'s fork until the maintainer deletes it.
 - **Steps say what to do, not what the page looks like:** what to click, with where it is only in a word or two, such as "(top right)". A page is described only when the reader must check something on it before going on. *Why:* enough to finish the task, nothing that distracts from it (corrected in the trial: a draft that explained the layout was too much).
 - **The guide is written screen by screen with the maintainer:** from a fresh fork, the maintainer sends a screenshot of each page, and the session writes that step from it. *Why:* the session can't open GitHub, and descriptions must match what GitHub shows.
 - **Messages say Error and Fix** (approved 2026-12-16, after the failing build of trial card step 4: the maintainer found lint's message only by unfolding *Full output*, and couldn't tell from "remove the <!-- comment -->: pages are built without raw HTML" what to do). *Why:* contributors meet these messages more than any other text, and maintainers read them too.
   - **The form:** three lines, where (a file, or `file:line`), `Error:` what causes the failure, `Fix:` how to make it go away (the maintainer's choice, over one line); `Warning:` for advice. One function writes them (`wiki.message`), and the tests read every message back (`wiki.read_messages`) to check the form. MAINTAINING.md, *Writing code*, has the rule.
   - **Where contributors see them:** both ways the maintainer chose. The run's Summary page leads with the failed check in plain words, then *What to fix*, then *Warnings*, then the full output, folded; and each problem is a GitHub annotation, at the end of the run's page and on its line in a pull request (as seen in the trial: annotations come below the Summary) (`site/tools/github_summary.py`, in place of the Summary step's shell script). Found while writing it: the log quotes contributors' text, so GitHub's workflow commands are off while the checks run (a token random for each run); the annotations escape their text. Both are tested (`test_workflows.py`) and in SECURITY.md.
   - **Every message, in two parts, each a commit.** Part A, what contributors meet: lint and the helpers it shares (`wiki.py`, the bibliography entries' lines), the text check, the build and the diagram filter, the authorship check and its GitHub layer, the link check of the built site, and the warnings of the spelling advice and `verify_bib`. Part B: the other checks of the built site (HTML, accessibility, layout, maths, colors), the maintainer tools (`add-scheme`, `new-page`, the bibliography tools, the external-link check, the GitHub tools), `schemes.lua`'s warnings, and the test suites' own output when a code test fails. Other programs' output (LaTeX, Pandoc, flake8 and the like) is quoted after our message, not rewritten.
+- **The browser is for small changes** (the maintainer, 2026-12-17, after the trial). *In the browser* keeps one recipe, *Fix something or add a Progress entry*, reached through *Edit this page* (or *Report an issue*, to report instead). A new page or a whole section is written on one's own computer, and there is no browser recipe for it. *One-time setup* stays, optional, with its pros and cons: a preview online with nothing installed, at about 3 minutes a change. The guides focus on the local setup; contributors may use any system, and only Debian is tested. *Why:* in the trial, each preview took minutes and review wasn't possible online, so a whole page written that way is impractical. Online is for readers who spot something and fix or report it, and a fix credits them. Rejected: separate browser recipes for *Add a Progress entry* (the same steps as a fix) and *Write a new page*.
+- **TODO is a marker, not all or nothing** (the maintainer, 2026-12-17). A `TODO` paragraph tells readers more is to come, and may stand beside written paragraphs in any section, *Progress* included, so one entry can be added while its `TODO: ePrint …` reminders stay. Lint keeps: no empty section (write it, or write `TODO`); the Overview written, with at least one paragraph not starting with `TODO`, citing the scheme's paper there; in *Progress*, every paragraph a bullet or `TODO`. Dropped: a section that starts with `TODO` may hold only `TODO` paragraphs. *Why:* the build does nothing with `TODO`, and the rule enforced a written or unwritten state that nothing used, while it stopped contributors adding one entry or part of a section. Whether a section is good enough is the reviewer's call, which lint can't make.
 
 *Trial card.* Follow CONTRIBUTING.md's *In the browser* word for word, on `main` as pushed. Note every point where it was unclear or wrong, and how long each part took.
 
@@ -957,11 +963,23 @@ Record here: the links of the runs (the fork's build, the pull request's *Build*
 | VoiceOver | Safari | | |
 | JAWS (if available) | | | |
 
-**11. Documentation**
+**11a. Local route, written in a fresh local trial** (maintainer, with the session)
+
+*Why:* the local setup is the main route (*Two routes, the local one the main one*): contributors write pages there, and maintainers review there. It is written as the maintainer follows it, as *In the browser* was in step 10b, so it describes what works. (Decided 2026-12-17, after 10b: at first, step 11 wrote all the documentation and step 12 trialled the local route, but there was no local guide yet to trial. Step 12 is gone; step 11 is split into 11a and 11b.)
+
+The maintainer follows the route on a clean throwaway Debian: for example `wsl --install -d Debian --name wiki-test`, where WSL supports `--name`. Fallback: a clean `debian:13` container. They run each step and paste what it printed; the session writes the step from it. Steps say what to do, not what the screen shows. The session writes:
+- README.md's requirements and install: Debian commands, with official download links for other systems.
+- CONTRIBUTING.md's local route: setup, workflow and adding a scheme page (now §3 to §5), with `make` in place of npm and no `draft:`.
+
+The trial uses the maintainer's second GitHub account, without write access: fork, clone, a change, a pull request. It also covers what 10b couldn't: the wait before a first-time contributor's checks run, and a review from a second account (the lead maintainer reviews, as in *Reviewing a PR*). The pull request is closed without merging (*No new content until launch*), unless the maintainer decides otherwise.
+
+**Done when:** the maintainer has completed the local route on the clean machine with no help beyond the docs.
+
+**11b. Documentation**
 
 *Why:* this was the original request, newcomer-friendly guides. They are written after the trials so they describe what actually works.
 
-1. Write everything under **Documentation** above, and README's build and requirements section: Debian commands, with official download links for other systems.
+1. Write everything under **Documentation** above that 11a didn't.
    - The headings named in `DOCS` in `site/tools/wiki.py` must exist, as written there: lint's messages point to them (step 5). Add a test that checks each one, and the *Principles* headings of README.md and CONTRIBUTING.md (step 9).
 2. Rewrite MAINTAINING.md's permanent sections: *Reviewing a PR*, *Common tasks*, *Known issues*, *Citation metadata*, *Repository settings*. Add a checklist for the yearly upgrade window.
 3. ~~Update the `.github` templates~~ (done in step 10b): check them for coherence with the rewritten guides.
@@ -1044,14 +1062,6 @@ GitHub templates:
 - ~~**Delete** `work-on-page.yml`.~~ (done in step 10b)
 - **Leave** *Report an error* as it is.
 
-
-**12. Fresh local trial** (maintainer)
-
-*Why:* proves the local route works from the docs alone, on a machine with nothing set up.
-
-Follow README and CONTRIBUTING's local route word for word, on a clean throwaway Debian: for example `wsl --install -d Debian --name wiki-test`, where WSL supports `--name`. Fallback: a clean `debian:13` container. Fix every point where the docs were unclear or wrong.
-
-**Done when:** the local route works from the docs alone.
 
 **13. Launch** (maintainer, with the session's checklist)
 

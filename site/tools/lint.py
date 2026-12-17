@@ -24,10 +24,11 @@ naming the guide's section to read (wiki.DOCS).
                   banner (generated from schemes.yml), page listed in
                   schemes.yml, Couveignes / Rostovtsev-Stolbunov linked to
                   their ePrints, and:
-                    - a section not yet written holds only paragraphs that
-                      start with TODO ("TODO" or "TODO: what to write");
+                    - no section is empty: one not yet written says TODO
+                      ("TODO" or "TODO: what is to come"), and TODO
+                      paragraphs may stand beside written ones;
                     - the Overview is written, and cites the scheme's paper;
-                    - a written Progress holds bullets only.
+                    - Progress holds bullets and TODO paragraphs only.
   all files       no emoji, and no .qmd file: pages are .md (every file Git
                   would commit)
   sizes           each file under its limit (wiki.py), or not checked further
@@ -182,9 +183,9 @@ def paragraphs(text: str) -> list[str]:
     return [p for p in re.split(r"\n\s*\n", text) if p.strip()]
 
 
-def unwritten(text: str) -> bool:
-    """A section not yet written starts with a paragraph "TODO" or "TODO: ..."."""
-    first = text.strip().splitlines()[0].strip()
+def is_todo(para: str) -> bool:
+    """A paragraph "TODO" or "TODO: ...": a marker that more is to come."""
+    first = para.strip().splitlines()[0].strip()
     return bool(re.fullmatch(r"TODO(:\s+\S.*)?", first))
 
 
@@ -470,11 +471,13 @@ def heading_line(body: str, name: str, first: int) -> int:
 
 
 def check_sections(rel: str, body: str, first: int, report: Report) -> None:
+    """TODO paragraphs may stand anywhere, beside written ones."""
     for name in SECTIONS:
         text = section_body(body, name)
         if text is None:
             continue  # reported with the section order
         where = f"{rel}:{heading_line(body, name, first)}"
+        written = [p for p in paragraphs(text) if not is_todo(p)]
         if not text:
             report(
                 where,
@@ -482,27 +485,14 @@ def check_sections(rel: str, body: str, first: int, report: Report) -> None:
                 "write it, or write TODO in it until someone does. "
                 + see("page structure"),
             )
-        elif unwritten(text):
-            if name == "Overview":
-                report(
-                    where,
-                    "the Overview is still TODO, but every page needs its Overview.",
-                    "replace the TODO with the Overview: what the scheme is, citing "
-                    "its paper. " + see("page structure"),
-                )
-            for para in paragraphs(text):
-                if not unwritten(para):
-                    pos = body.find(para.strip())
-                    report(
-                        f"{rel}:{line_at(body, pos, first)}" if pos >= 0 else where,
-                        f"the section '{name}' starts with TODO, so it counts as not "
-                        f"yet written, but it also holds '{para.strip()[:40]}'.",
-                        "once the section is written, delete its TODO lines; until "
-                        "then, start each of its paragraphs with TODO. "
-                        + see("page structure"),
-                    )
-                    break
-        elif name == "Overview" and not citation_keys(text):
+        elif name == "Overview" and not written:
+            report(
+                where,
+                "the Overview is still TODO, but every page needs its Overview.",
+                "replace the TODO with the Overview: what the scheme is, citing "
+                "its paper. " + see("page structure"),
+            )
+        elif name == "Overview" and not citation_keys("\n\n".join(written)):
             report(
                 where,
                 "the Overview doesn't cite the paper that introduces the scheme.",
@@ -510,15 +500,16 @@ def check_sections(rel: str, body: str, first: int, report: Report) -> None:
                 + see("citations"),
             )
         elif name == "Progress":
-            for para in paragraphs(text):
+            for para in written:
                 if not re.match(r"([-*+] |\s)", para):
                     pos = body.find(para.strip())
                     report(
                         f"{rel}:{line_at(body, pos, first)}" if pos >= 0 else where,
-                        "Progress holds only bullets, but this paragraph is not one: "
-                        f"'{para.strip()[:40]}'.",
+                        "Progress holds only bullets and TODO lines, but this "
+                        f"paragraph is neither: '{para.strip()[:40]}'.",
                         "start it with '- ' to make it a bullet, or make it part of "
-                        "the bullet before it. " + see("progress"),
+                        "the bullet before it; a note of what is still to come "
+                        "starts with 'TODO: '. " + see("progress"),
                     )
                     break
 

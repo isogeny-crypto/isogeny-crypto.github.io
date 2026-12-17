@@ -30,24 +30,24 @@ What the wiki's content stands for. The rules below put them into practice; [REA
 | Goal | How |
 |---|---|
 | Report an error | **Report an issue** link on the page, or [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new/choose) |
-| Fix an error, improve a page, add a *Progress* entry | **Edit this page** link on the page, as in [In the browser](#in-the-browser) |
+| Fix an error, improve a page, add a *Progress* entry | **Edit this page** link on the page, as in [In the browser](#in-the-browser), or on your own computer |
 | Suggest a missing scheme | *Propose a scheme* issue |
-| Write a page or a *Progress* section | [In the browser](#in-the-browser), or [§4](#4-workflow)–[§5](#5-adding-a-scheme-page) on your own computer. It helps to [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) first saying what you plan, so no one else starts the same work |
+| Write a page or a whole section | On your own computer, [§3](#3-setup)–[§5](#5-adding-a-scheme-page). It helps to [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) first saying what you plan, so no one else starts the same work |
 
 To see what others are working on, look at the [open issues](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues) and [pull requests](https://github.com/isogeny-crypto/isogeny-crypto.github.io/pulls).
 
-There are two ways to work; use either, or both:
+There are two ways to work; use whichever you're comfortable with:
 
-- **In the browser:** nothing to install. Your preview takes about 3 minutes to update after each change.
-- **On your own computer:** a one-time install of Pandoc, TeX and a few other tools. Then a preview takes seconds, and long pages and diagrams are easier to write.
+- **On your own computer:** a one-time install of Pandoc, TeX and a few other tools ([README.md](README.md#prerequisites)). Then a preview takes seconds. This is the way to write a page or a whole section, and the way maintainers review. The tools are tested on Debian; other systems should work but aren't checked.
+- **In the browser:** nothing to install, for small changes, such as fixing an error or adding a *Progress* entry. If you set up a preview, it takes about 3 minutes to update after each change.
 
 ## In the browser
 
-Every change can be made in a web browser, with nothing to install. You change your own copy of the wiki on GitHub (your *fork*), check the result on your own preview site if you set one up, and then ask for the change to be taken into the wiki (a *pull request*). A maintainer reviews it and merges it. [GitHub's glossary](https://docs.github.com/en/get-started/learning-about-github/github-glossary) explains GitHub's words.
+Small changes, such as fixing an error or adding a *Progress* entry, can be made in a web browser, with nothing to install. For a new page or a whole section, work on your own computer: in the browser, each preview takes minutes. You change your own copy of the wiki on GitHub (your *fork*), check the result on your own preview site if you set one up, and then ask for the change to be taken into the wiki (a *pull request*). A maintainer reviews it and merges it. [GitHub's glossary](https://docs.github.com/en/get-started/learning-about-github/github-glossary) explains GitHub's words.
 
 ### One-time setup
 
-Optional. It gives you your own preview site, where you see your change as the wiki will show it, maths and diagrams included, before you send it. It takes six steps, once. Without it you can still make changes: the pull request's checks say whether your change builds, but you don't see it. To skip it, sign in to GitHub and go to *Make a change*.
+Optional. It gives you your own preview site, where you see your change as the wiki will show it, maths and diagrams included, before you send it. It takes six steps, once. Without it you can still make changes: the pull request's checks say whether your change builds, but you don't see it. To skip it, sign in to GitHub and go to *Fix something or add a Progress entry*.
 
 1. Sign in to [GitHub](https://github.com/), or create a free account.
 2. Open the [wiki's repository](https://github.com/isogeny-crypto/isogeny-crypto.github.io) and click **Fork** (top right). On the next page, click **Create fork** (bottom right), leaving everything as it is. Your fork is at `https://github.com/YOUR-USERNAME/isogeny-crypto.github.io`.
@@ -56,14 +56,14 @@ Optional. It gives you your own preview site, where you see your change as the w
 5. Build your preview once: click the **Actions** tab, then **Build** in the list on the left. Click **Run workflow** (top right), then **Run workflow** again in the box that opens. The run appears in the list (reload the page if it doesn't) and takes about 3 minutes. When it shows a green tick, your preview is at `https://YOUR-USERNAME.github.io/isogeny-crypto.github.io/`.
 6. Click the **Settings** tab, then **Environments** in the list on the left, then **github-pages**. Scroll down to *Deployment branches and tags*, click **Selected branches and tags** (on its right) and choose **No restriction**. It saves by itself. This lets your preview show your changes.
 
-### Make a change
+### Fix something or add a Progress entry
 
-1. On the wiki, open the page and click **Edit this page**. GitHub opens the file in its editor and says that your change will go to a new branch in your fork. That is what should happen. If GitHub asks you to fork the repository first, click **Fork this repository**.
+1. On the wiki, open the page and click **Edit this page**. GitHub opens the file in its editor and says that your change will go to a new branch in your fork. That is what should happen. If GitHub says you need to fork the repository first, click **Fork this repository**: it makes your fork and opens the editor.
 
    If you have write access to the wiki's repository (maintainers do), GitHub would change the wiki itself instead. Open the file in your fork: in the editor's address, replace `isogeny-crypto/isogeny-crypto.github.io` with `YOUR-USERNAME/isogeny-crypto.github.io`.
-2. Make the change. The **Preview** tab shows the text roughly; the maths and the diagrams appear only on your preview site.
-3. Click **Commit changes...** (top right). Replace the message with a short one saying what the change does, such as `Fix degree of phi in QFESTA keygen`. If GitHub offers a choice, choose **Create a new branch for this commit and start a pull request**. Click **Propose changes**. GitHub saves the change on a new branch in your fork, named like `YOUR-USERNAME-patch-1` (any name works), and shows a page called *Comparing changes*. Don't click **Create pull request** there yet. If you did *One-time setup*, check your preview first; if not, go to *Open a pull request*.
-4. To change another file as part of the same change, open your fork, choose your branch (`YOUR-USERNAME-patch-1`) in the branch menu at the top left, open the file, click the pencil (**Edit**), and commit to that branch. To add a file, click **Add file** on your branch, then **Create new file**.
+2. Make the change. A *Progress* entry is a bullet under `## Progress`, near the end of the file, written as in [§6.6](#66-progress-sections); leave any `TODO` lines there that still apply. The **Preview** tab shows the text roughly; the maths and the diagrams appear only on your preview site.
+3. Click **Commit changes...** (top right). Replace the message with a short one saying what the change does, such as `Fix degree of phi in QFESTA keygen`. If GitHub offers a choice, choose **Create a new branch for this commit and start a pull request**. Click **Propose changes**. GitHub saves the change on a new branch in your fork, named like `patch-1` (any name works), and shows a page called *Comparing changes*. Don't click **Create pull request** there yet. If you did *One-time setup*, check your preview first; if not, go to *Open a pull request*.
+4. To change another file as part of the same change, open your fork, choose your branch (such as `patch-1`) in the branch menu at the top left, open the file, click the pencil (**Edit**), and commit to that branch. To add a file, click **Add file** on your branch, then **Create new file**.
 
 ### Check your preview
 
@@ -82,19 +82,19 @@ If something goes wrong:
 ### Open a pull request
 
 1. Open your fork's main page and choose your branch in the branch menu (top left). Click **Contribute**, then **Open pull request**. Check the row at the top: it reads *base repository: isogeny-crypto/isogeny-crypto.github.io* and *base: main*, then your fork and your branch.
-2. **Title:** GitHub suggests one from your branch's name, such as *Gkorpal patch 1*. Replace it with what the change does, as in your commit message.
+2. **Title:** GitHub suggests your commit message, or your branch's name, such as *Patch 1*, if the branch has several commits. Make it say what the change does, as your commit message did.
 3. **Description:** GitHub fills it in from a form. Write the **Change** in a sentence and the **Source** (the paper, such as `ePrint 2024/760`). Tick a box by writing `[x]` in place of `[ ]`, and only when it is true. When the pull request is merged, the title and description become the change's record in the wiki's history.
 4. Click **Create pull request**. Two checks run: **Build**, as in your fork, and **Authorship**, which checks that the change is yours. It fails on a `Co-authored-by:` line or a "Generated with" line in a commit message, the title or the description (see [AI tools](#610-ai-tools)). On your first pull request, the checks wait until a maintainer lets them run.
 
 ### Review and merge
 
-- A maintainer reads the change against the paper, builds it on their own computer to see the pages, and may comment or ask for changes. Your preview is for you: the review doesn't need it. Make them on the same branch, as in step 4 of *Make a change*: the pull request and your preview update by themselves. Reply to each comment, so the maintainer knows it's done.
+- A maintainer reads the change against the paper, builds it on their own computer to see the pages, and may comment or ask for changes. Your preview is for you: the review doesn't need it. Make them on the same branch, as in step 4 of *Fix something or add a Progress entry*: the pull request and your preview update by themselves. Reply to each comment, so the maintainer knows it's done.
 - When it's ready, the maintainer merges it (squashed into one change), and it appears on the wiki a few minutes later. GitHub then offers to delete your branch: do.
 - If you're stuck, say so in a comment on the pull request, or [open an issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new). An unfinished pull request is fine.
 
 ### Before your next change
 
-Bring your fork up to date: on its main page, click **Sync fork**, then **Update branch**. Then start again at *Make a change*.
+Bring your fork up to date: on its main page, click **Sync fork**, then **Update branch**. Then start again at *Fix something or add a Progress entry*.
 
 ## 2. Scope
 
@@ -170,6 +170,8 @@ These `##` sections, in this order:
 | **Security Assumptions** | Theory only: the security notion proved (e.g. IND-CPA, sEUF-CMA in the QROM), then one bullet per hardness assumption with its **name**, a precise statement, and whether it is **new** or **borrowed**. A borrowed assumption links to the wiki page of the scheme that introduced it (`…/<scheme>.qmd#security-assumptions`). If that scheme has no page yet, create a draft for it ([§5](#5-adding-a-scheme-page), step 3) and link that. No attack costs, parameter conditions, or implementation remarks: attacks belong in *Progress*, and parameter conditions in *Scheme Design*. |
 | **Progress** | As in [§6.6](#66-progress-sections). `TODO` is acceptable. |
 
+- **`TODO`** marks what is still to come: a paragraph `TODO`, or `TODO: …` saying what to write or where to look (`TODO: ePrint 2019/1288.`). It may stand alone in a section not yet written, or beside written paragraphs in any section. No section is left empty: write it, or write `TODO`. The Overview is the one section that must be written.
+
 - **Frontmatter:** `title` is the name exactly as the paper writes it. `subtitle` is the name's expansion as the paper writes it (e.g. `binary SIDH`). `date` is the date the page was created (`YYYY-MM-DD`).
 - **Broken schemes:** don't add a banner. A page whose `schemes.yml` line has `broken: YEAR` gets *Broken in YEAR: see Progress.* above its Overview automatically.
 - **Don't add** `#` headings, hand-numbered headings, or a *References* section; all three are generated.
@@ -229,7 +231,7 @@ What happened after publication: attacks, security analyses, fixes, parameter ch
 - One neutral sentence per bullet.
 - **Link the paper directly**, not with a citation: `([ePrint YYYY/NNNN](https://eprint.iacr.org/YYYY/NNNN))`, or the DOI if there is no ePrint. Follow-up papers don't go in `references.bib`. If the result is itself a listed scheme, link its wiki page and cite its entry: `[M-SIDH](/schemes/key-establishment/msidh.qmd) [@msidh-mdsidh]`.
 - A breaking attack **must** be listed.
-- Until the section is written: `TODO`, or `TODO: ePrint 2019/890, 2023/779.` listing papers to cover. Further lines starting `TODO: ` may carry reminders for whoever writes the section.
+- Until the section is written: `TODO`, or `TODO: ePrint 2019/890, 2023/779.` listing papers to cover. `TODO: ` lines may stay beside the bullets, for papers still to cover or other reminders, so one entry can be added at a time.
 
 ### 6.7 Home-page lists
 

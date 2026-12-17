@@ -7,7 +7,7 @@ Welcome to the **Isogeny-based Cryptography Wiki**. This site serves as a reposi
 
 ## Getting Started
 
-Readers new to cryptographic schemes can start with [Mike Rosulek's book](https://joyofcryptography.com/), and with [Steven Galbraith's book](https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html) for the underlying mathematics. PhD theses in this area, such as those in [this list](https://github.com/GiacomoPope/maths-theses) curated by Giacomo Pope, are another way in.
+Readers new to cryptographic schemes can start with [Mike Rosulek's book](https://joyofcryptography.com/), and with [Steven Galbraith's book](https://www.math.auckland.ac.nz/~sgal018/crypto-book/crypto-book.html) for the underlying mathematics. PhD theses in this area, such as those in [Giacomo Pope's list](https://github.com/GiacomoPope/maths-theses), are another way in.
 
 For lectures, past schools have recordings and notes: [Bristol 2020](https://isogenyschool2020.co.uk/schedule/), [ANTS 2020](https://www.youtube.com/@ANTSSummerSchool/videos), [PCMI 2022](https://www.youtube.com/playlist?list=PLldN_DpkXL3amFV76Dmimhbrm0MYa4d32), [IPAM 2022](https://www.youtube.com/playlist?list=PLHyI3Fbmv0SdibCMJcJFBZPARwec6fPnQ), [VaNTAGe 2022](https://www.youtube.com/playlist?list=PLo3uxbU5v05z8XnaEeNYI_xbn_IrvgLvJ), [CIMPA 2024](https://www.youtube.com/playlist?list=PLLxG_np9o-2fSsZcOq0woYWBxbiSFy1qI), [SLMath 2024](https://www.slmath.org/summer-schools/1068#schedule_notes), [PQCSA 2025](https://www.youtube.com/playlist?list=PLiHaXFHjrqYcvzIxFEo118XCzxI-KSctT), and [AWS 2026](https://swc-math.github.io/aws/2026/index.html).
 

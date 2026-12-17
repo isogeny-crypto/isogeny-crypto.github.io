@@ -33,8 +33,9 @@ The aim is information that stays available and readable for years with little u
    - The palette has at least 5:1 contrast, and its colors are chosen to stay distinct under the three common forms of color blindness.
    - Automated checks test part of WCAG 2.2 AA, the guideline we follow, and a manual checklist is run once a year.
    - Not there yet: screen readers don't read the maths well (Narrator with Edge, tried 2026-12-17).
+   - Not tried yet: NVDA, JAWS and VoiceOver, and most of the [manual checklist](MAINTAINING.md#accessibility-checklist-manual).
 
-   Suggestions are welcome, in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new): we work them in.
+   If you use a screen reader or other assistive technology, please try a page and tell us in an [issue](https://github.com/isogeny-crypto/isogeny-crypto.github.io/issues/new) what works and what doesn't. Suggestions are welcome too: we work them in.
 
 ## Requirements
 
