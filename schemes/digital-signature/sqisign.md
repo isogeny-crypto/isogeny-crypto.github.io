@@ -6,7 +6,7 @@ date: 2026-12-17
 
 ## Overview
 
-Lipsum foo bar [@sqisign].
+Lipsum foo bar [@sqisign]. some more.
 
 ## Scheme Design
 
